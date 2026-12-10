@@ -1,6 +1,7 @@
 
 // ================= Firebase 引入 =================
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { startGuide, stopGuide } from "./guide.js";
 import { ENDINGS, SCENE_TO_ENDING, unlockEnding, renderAchievements, toggleAchievements } from "./achievements.js";
 import { getFirestore, doc, onSnapshot, updateDoc, increment, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
@@ -213,6 +214,7 @@ function enterSite() {
         }
 
         watermark.addEventListener('click', function() {
+            stopGuide();
             // 真结局触发 (最终选项)
             if (canTriggerTrueEnd) {
                 watermarkClicks++;
@@ -1302,6 +1304,7 @@ function enterSite() {
 
 function loadScene(id) {
             currentScene = id;
+            stopGuide();
             if (SCENE_TO_ENDING[id]) unlockEnding(SCENE_TO_ENDING[id]);
             let data = gameData[id];
             
@@ -1327,6 +1330,7 @@ function loadScene(id) {
             else { canTriggerAjingRoute = false; }
             if (id === 'scene_choice_final') { canTriggerTrueEnd = true; watermarkClicks = 0; } 
             else { canTriggerTrueEnd = false; }
+            if (canTriggerAjingRoute || canTriggerTrueEnd) startGuide();
 
             // =========================================
             // ★★★ 新增：音频控制逻辑开始 ★★★
@@ -1456,6 +1460,7 @@ function triggerEnding(type) {
         }
 
         function triggerTrueEnd() {
+            stopGuide();
             unlockEnding('end_true');
             canTriggerTrueEnd = false; 
             els.choices.style.display = 'none'; 

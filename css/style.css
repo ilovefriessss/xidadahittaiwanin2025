@@ -794,3 +794,57 @@
 .hp-pass b { color: var(--neon-pink); font-size: 22px; text-shadow: 0 0 8px rgba(255, 0, 124, 0.8); }
 .hp-pass-note { font-size: 12px; color: var(--light-pink); }
 .hp-again { margin-top: 0; }
+
+/* =========================================
+   隐藏剧情引导：向前推进 + 昏暗房间 + 显示器 + 伸来的手
+   ========================================= */
+#dive-overlay {
+    position: fixed; inset: 0; z-index: 9990; pointer-events: none;
+    opacity: 0; transition: opacity 1.6s ease;
+}
+#dive-overlay.show { opacity: 1; }
+/* 昏暗房间：四周压暗 */
+.dive-room {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 38%, rgba(4,0,10,0.72) 78%, rgba(0,0,0,0.94) 100%);
+}
+/* 显示器外框：深色边框 + 微弱屏幕反光 */
+.dive-monitor {
+    position: absolute; inset: 10px; border-radius: 26px;
+    box-shadow:
+        0 0 0 14px #0b0710,
+        0 0 0 17px #241633,
+        inset 0 0 90px rgba(0, 243, 255, 0.10),
+        inset 0 0 220px rgba(255, 0, 124, 0.10);
+}
+.dive-ring {
+    position: absolute; left: 0; top: 0; width: 120px; height: 120px; border-radius: 50%;
+    border: 3px solid var(--cyan); opacity: 0;
+    animation: diveTap 1.8s ease-out infinite;
+}
+@keyframes diveTap {
+    0%, 55% { opacity: 0; scale: 0.5; }
+    65%     { opacity: 0.95; scale: 0.7; }
+    100%    { opacity: 0; scale: 1.4; }
+}
+.dive-hand {
+    position: absolute; left: 0; top: 0; width: 104px; height: 139px;
+    opacity: 0.55; filter: drop-shadow(0 0 14px rgba(255, 183, 213, 0.7));
+    animation: diveHandTap 1.8s ease-in-out infinite;
+}
+@keyframes diveHandTap {
+    0%, 55%, 100% { margin-top: 0; }
+    62%           { margin-top: -10px; }
+}
+/* 画面略向前推进 */
+#main-container { transition: transform 3s ease-out; transform-origin: 50% 40%; }
+body.dive-on #main-container { transform: scale(1.035); }
+/* 浮动图片在引导期间更醒目 */
+body.dive-on #bouncing-watermark {
+    opacity: 1;
+    filter: drop-shadow(0 0 12px var(--cyan)) drop-shadow(0 0 22px var(--neon-pink));
+}
+@media (prefers-reduced-motion: reduce) {
+    body.dive-on #main-container { transform: none; }
+    .dive-hand, .dive-ring { animation: none; }
+}
