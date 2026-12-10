@@ -82,8 +82,12 @@
             <!-- === Galgame 游戏本体 === -->
             <div class="game-wrapper" id="game-root">
                 <div class="game-header">
-                    <span>XI_LOVERS_FINAL.exe</span>
-                    <span id="game-close-btn" class="game-close-btn" onclick="handleGameClose()" title="关闭">[X]</span>
+                    <span class="win95-title-text">💿 XI_LOVERS_FINAL.exe</span>
+                    <span class="win95-controls">
+                        <span class="win95-ctrl-btn" title="最小化">_</span>
+                        <span class="win95-ctrl-btn" title="最大化">□</span>
+                        <span id="game-close-btn" class="win95-ctrl-btn game-close-btn" onclick="handleGameClose()" title="关闭">×</span>
+                    </span>
                 </div>
                 <div class="game-screen">
                     <!-- 背景 -->
