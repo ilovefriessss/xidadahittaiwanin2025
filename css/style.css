@@ -1,0 +1,796 @@
+        @import url('https://fonts.googleapis.com/css2?family=DotGothic16&family=ZCOOL+KuaiLe&family=VT323&family=Noto+Sans+SC:wght@400;700&display=swap');
+
+        :root {
+            --bg-color: #0a000f; 
+            --neon-pink: #ff007c;
+            --light-pink: #ffb7d5;
+            --deep-purple: #2a003b;
+            --cyan: #00f3ff;
+            --win95-gray: #c0c0c0;
+            --win95-blue: #000080;
+            --text-shadow: 2px 2px 0px #000;
+        }
+
+        * { box-sizing: border-box; }
+
+        /* 暴力强制全局字体统一 */
+        body, button, input, select, textarea, div, span, p, h1, h2, h3, .comment-body, .true-end {
+            font-family: 'DotGothic16', 'ZCOOL KuaiLe', 'Noto Sans SC', sans-serif !important;
+        }
+        
+        /* 特例：音乐播放器保持复古英文 */
+        #music-player-ui, #music-player-ui * {
+            font-family: 'VT323', monospace !important;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                linear-gradient(0deg, transparent 24%, rgba(255, 0, 124, .3) 25%, rgba(255, 0, 124, .3) 26%, transparent 27%, transparent 74%, rgba(0, 243, 255, .3) 75%, rgba(0, 243, 255, .3) 76%, transparent 77%, transparent),
+                linear-gradient(90deg, transparent 24%, rgba(255, 0, 124, .3) 25%, rgba(255, 0, 124, .3) 26%, transparent 27%, transparent 74%, rgba(0, 243, 255, .3) 75%, rgba(0, 243, 255, .3) 76%, transparent 77%, transparent);
+            background-size: 40px 40px;
+            color: var(--light-pink);
+            margin: 0;
+            padding-bottom: 100px;
+            overflow-x: hidden;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" style="font-size:24px"><text y="20">🚓</text></svg>'), auto;
+        }
+
+        /* --- 音乐播放器 UI --- */
+        #music-player-ui {
+            position: fixed; top: 20px; right: 20px;
+            background: #000; border: 2px solid var(--neon-pink);
+            padding: 10px; z-index: 9995;
+            display: flex; flex-direction: column; align-items: flex-end;
+            box-shadow: 4px 4px 0 var(--deep-purple);
+            color: var(--cyan);
+            width: 220px;
+            user-select: none;
+        }
+        .player-controls { display: flex; gap: 15px; align-items: center; margin-bottom: 8px; width: 100%; justify-content: center; }
+        .player-btn { cursor: pointer; font-size: 24px; user-select: none; transition: 0.1s; filter: drop-shadow(0 0 2px var(--cyan)); }
+        .player-btn:active { transform: scale(0.9); color: #fff; }
+        .track-info { 
+            font-size: 14px; width: 100%; overflow: hidden; white-space: nowrap; 
+            border-top: 1px dotted var(--neon-pink); padding-top: 4px; background: #111;
+        }
+
+/* --- 启动引导页 (保留原有的) --- */
+        #start-screen-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 10000; display: flex;
+            justify-content: center; align-items: center; flex-direction: column;
+            color: var(--neon-pink); cursor: pointer; text-align: center;
+            user-select: none;
+        }
+        #start-screen-overlay h1 { 
+            font-size: 4rem; margin-bottom: 20px; text-shadow: 4px 4px 0 var(--cyan);
+            animation: glitch 1s infinite;
+            /* 为了让图片和文字对齐更好，可以加这一行（可选） */
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .click-hint { animation: blink 1s infinite; color: #fff; font-size: 1.5rem; }
+
+        /* --- 新增：自定义标题 GIF 表情样式 --- */
+        .custom-emoji {
+            /* [尺寸调整] */
+            width: 100px;   /* 根据你的gif大小调整 */
+            height: 80px;  
+            
+            /* [位置微调] */
+            vertical-align: middle;
+            transform: translateY(-5px); /* 负数向上，正数向下 */
+
+            /* [间距调整] */
+            margin: 0 15px; /* 图片离文字的距离 */
+            
+            /* [其他] */
+            display: inline-block;
+            border: none;
+        }
+        /* --- 伪装系统弹窗 --- */
+        #sys-cam-alert {
+            position: fixed; 
+            bottom: 20px;
+            right: -400px; /* 初始隐藏在屏幕右侧外面 */
+            width: 360px;
+            height: 100px;
+            background: #1f1f1f; /* Win10 暗色背景 */
+            color: #fff; 
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            z-index: 10001;
+            display: flex; 
+            align-items: center; 
+            padding: 0;
+            border-left: 4px solid #0078d7; /* Win10 蓝色装饰条 */
+            transition: right 0.5s cubic-bezier(0.25, 1, 0.5, 1); /* 滑出动画 */
+            font-family: 'Microsoft YaHei', sans-serif !important; /* 强制系统字体 */
+            cursor: default;
+            user-select: none;
+        }
+        .sys-icon-area { width: 60px; height: 100%; display: flex; justify-content: center; align-items: center; }
+        .sys-icon-img { font-size: 30px; }
+        .sys-content-area { flex: 1; padding: 10px; display: flex; flex-direction: column; justify-content: center; }
+        .sys-title { font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #ccc; }
+        .sys-message { font-size: 15px; color: #fff; font-weight: normal; }
+        
+        /* 扫描线 */
+        .scanlines {
+            position: fixed; left: 0; top: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
+            background-size: 100% 4px; pointer-events: none; z-index: 900;
+        }
+
+        /* 水印 */
+        #bouncing-watermark {
+            position: fixed; width: 100px; height: 100px; opacity: 0.8;
+            z-index: 9999; cursor: crosshair; image-rendering: pixelated;
+            filter: drop-shadow(0 0 8px var(--neon-pink));
+            transition: filter 0.1s;
+            user-select: none;
+        }
+        #bouncing-watermark:active { filter: invert(1); }
+
+        .container {
+            max-width: 1000px; margin: 0 auto; padding: 20px;
+            display: none; grid-template-columns: 280px 1fr; gap: 20px;
+            position: relative; z-index: 10;
+        }
+        /* --- 手机端适配增强 --- */
+        @media (max-width: 850px) { 
+            .container { 
+                grid-template-columns: 1fr; 
+            }
+            
+            /* 1. 增加手机上游戏画面的高度 */
+            .game-screen {
+                height: 550px !important; /* 原来是450px，改高一点 */
+            }
+
+            /* 2. 调整对话框，防止文字被切掉 */
+            .dialogue-box {
+                height: 140px !important; /* 对话框加高 */
+                bottom: 10px !important;
+                padding: 10px !important;
+                overflow-y: auto; /* 关键：如果文字实在太多，允许上下滚动查看！ */
+            }
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            background: rgba(20, 0, 20, 0.9); border: 3px solid var(--neon-pink);
+            padding: 15px; box-shadow: 5px 5px 0 var(--cyan); text-align: center; height: fit-content;
+            user-select: none;
+        }
+        .avatar-container {
+            width: 200px; height: 200px; margin: 0 auto 15px;
+            border: 2px dashed var(--neon-pink); overflow: hidden;
+        }
+        .avatar-container img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .avatar-container img:hover { transform: scale(1.1) rotate(-5deg); }
+
+        .stats { text-align: left; font-size: 14px; line-height: 1.8; border-top: 1px dotted var(--light-pink); padding-top: 10px; }
+
+        /* 提示框 */
+        .tip-box-container {
+            background: var(--cyan); color: #000; border: 2px solid #fff; 
+            padding: 15px; margin-bottom: 20px; box-shadow: 3px 3px 0 var(--neon-pink);
+            position: relative; min-height: 60px; display: flex; align-items: center;
+            user-select: none;
+        }
+        .tip-label {
+            position: absolute; top: -10px; left: 10px; 
+            background: var(--neon-pink); color: #fff; 
+            padding: 2px 8px; font-size: 12px; font-weight: bold; transform: skewX(-10deg);
+        }
+        #random-tip-content {
+            font-weight: bold; width: 100%;
+            max-height: 80px; overflow-y: auto;
+        }
+
+        /* 游戏容器 */
+        .game-wrapper {
+            background: #000; border: 4px outset var(--win95-gray);
+            width: 100%; margin-bottom: 30px; position: relative;
+            box-shadow: 0 0 20px var(--neon-pink);
+            user-select: none;
+        }
+        .game-header {
+            background: var(--win95-blue); color: #fff; padding: 5px;
+            display: flex; justify-content: space-between;
+        }
+        .game-screen {
+            position: relative; width: 100%; height: 450px;
+            overflow: hidden; background: #222;
+        }
+        .character-sprite {
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            height: 95%; width: auto; filter: drop-shadow(0 0 10px var(--neon-pink));
+            image-rendering: pixelated; z-index: 10; transition: 0.3s;
+        }
+        .character-sprite.shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+
+        /* 统一的全屏视频播放器 */
+        #global-video-player {
+            position: absolute; top:0; left:0; width:100%; height:100%;
+            object-fit: contain; background: #000; z-index: 1000;
+            display: none; 
+        }
+        /* 跳过视频按钮 */
+        #skip-video-btn {
+            position: absolute; bottom: 20px; right: 20px;
+            padding: 10px 20px; background: rgba(255,0,0,0.8); color: #fff;
+            border: 2px solid #fff; cursor: pointer;
+            display: none; z-index: 2000;
+        }
+
+        /* 输入层 */
+        .input-layer {
+            position: absolute; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.95); display: none; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 50; color: #fff;
+        }
+        .input-field {
+            padding: 10px; font-size: 18px; 
+            border: 2px solid var(--neon-pink);
+            background: #000; color: var(--cyan); margin: 10px 0; text-align: center; width: 80%;
+        }
+
+        /* 对话框 */
+        .dialogue-box {
+            position: absolute; bottom: 15px; left: 5%; width: 90%; height: 120px;
+            background: rgba(20, 0, 40, 0.95); border: 2px solid var(--cyan); border-radius: 8px;
+            padding: 15px; color: #fff; font-size: 18px; z-index: 20; cursor: pointer;
+            line-height: 1.4; display: none; 
+        }
+        .speaker-name {
+            background: var(--neon-pink); color: #fff; padding: 2px 8px; position: absolute;
+            top: -12px; left: 10px; font-weight: bold; transform: rotate(-2deg); 
+        }
+
+        /* 选项层 */
+        .choices-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); display: none; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 30; overflow-y: auto; padding: 20px;
+        }
+        .choice-btn {
+            background: #fff; border: 3px outset #ccc; padding: 12px 20px; margin: 8px;
+            cursor: pointer; width: 80%; text-align: center;
+            font-size: 16px; transition: 0.1s;
+        }
+        .choice-btn:hover { background: var(--neon-pink); color: white; transform: scale(1.05); }
+
+        /* 结局层 */
+        .ending-overlay {
+            position: absolute; top:0; left:0; width:100%; height:100%;
+            display: none; z-index: 100; flex-direction: column; 
+            justify-content: center; align-items: center; text-align: center;
+        }
+        .bad-end-xi { background: #000080; color: #fff; }
+        .bad-end-cambodia { background: #1a0000; color: #ff0000; }
+        .good-end { background: pink; color: #d6006f; background-image: url('https://media.giphy.com/media/3o6vXYcBdGSDeh2aQM/giphy.gif'); }
+        
+        /* 新增：文科生救国粉色结局 (优化呼吸灯效) */
+        .good-end-pink { 
+            background: linear-gradient(135deg, #ff69b4 0%, #ff1493 50%, #ff69b4 100%);
+            color: #fff; 
+            text-shadow: 2px 2px 0 #ff007c, 0 0 20px #fff;
+            box-shadow: inset 0 0 100px rgba(255, 255, 255, 0.5);
+            animation: fadeIn 2s, pinkGlow 3s infinite alternate;
+        }
+        @keyframes pinkGlow {
+            from { box-shadow: inset 0 0 50px rgba(255, 255, 255, 0.3); }
+            to { box-shadow: inset 0 0 100px rgba(255, 255, 255, 0.8); }
+        }
+
+        .true-end { background: #000; color: #0f0; font-family: monospace; padding: 20px; text-align: left; overflow-y: auto;}
+
+        /* 视频模块 */
+        .video-post {
+            background: rgba(40, 0, 40, 0.6); border: 2px solid var(--neon-pink);
+            margin-bottom: 30px; padding: 5px;
+        }
+        .win95-header {
+            background: linear-gradient(90deg, var(--neon-pink), #800040); padding: 5px;
+            color: #fff; display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px;
+        }
+
+/* === 留言板终端样式 (回退版) === */
+        .comment-section-wrapper {
+            background-color: #000;
+            border: 2px solid var(--win95-gray);
+            margin-bottom: 50px;
+            box-shadow: 5px 5px 0 var(--deep-purple);
+            position: relative;
+            overflow: hidden;
+        }
+        .comment-body {
+            padding: 20px;
+            background: rgba(250, 240, 250, 0.8);
+            background-image: linear-gradient(rgba(0, 255, 0, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 255, 0, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            min-height: 300px;
+            border: 1px solid var(--cyan);
+        }
+        #censorship-gate {
+            border: 2px dashed var(--neon-pink);
+            padding: 40px 20px; 
+            text-align: center;
+            background: rgba(20, 0, 20, 0.9); 
+            margin: 20px;
+        }
+        /* 关键：默认不显示，输入密码后才显示 */
+        #giscus-container { 
+            margin-top: 20px; 
+            animation: fadeIn 1s ease-in; 
+            display: none; 
+        }
+
+        /* 动画 */
+        @keyframes glitch {
+            0% { transform: translate(0); } 20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); } 100% { transform: translate(0); }
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes shake { 
+            10%, 90% { transform: translate3d(-51%, 0, 0); }
+            20%, 80% { transform: translate3d(-49%, 0, 0); }
+            40%, 60% { transform: translate3d(-48%, 0, 0); }
+        }
+
+        /* === Xi-Tok 样式优化版 === */
+        .tiktok-container {
+            width: 100%; /* 跟随父容器宽度 */
+    
+            /* 
+               高度设定很重要：
+               如果想要像手机一样竖长，可以设固定高度比如 600px。
+               如果想要随视频比例自适应，这在CSS里比较难，建议给个固定高度体验最好。
+            */
+            height: 800px; 
+    
+            background: #000;
+            overflow-y: scroll;
+    
+            /* 核心：强制捕捉 */
+            scroll-snap-type: y mandatory; 
+    
+            position: relative;
+            border: 2px solid #fff;
+    
+            /* 隐藏滚动条 */
+            scrollbar-width: none; 
+            -ms-overflow-style: none;
+        }
+        .tiktok-container::-webkit-scrollbar { display: none; }
+
+        .tiktok-item {
+            width: 100%;
+            height: 100%; /* 强制占满容器高度，配合 scroll-snap 实现一页一个 */
+            scroll-snap-align: start; /* 捕捉对齐 */
+            scroll-snap-stop: always; /* 【关键】强制停顿，防止一次划过好几个 */
+            position: relative;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+
+        .tiktok-item video {
+            flex: 1; /* 占据剩余空间 */
+            width: 100%;
+            height: 0; /* 关键技巧：设为0让flex重新计算高度，防止视频把父容器撑爆 */
+            min-height: 0; /* 同上，防止溢出 */
+            object-fit: contain; /* 保持比例 */
+            background: #000;
+        }
+
+        /* 浮层样式保持不变 */
+        .tiktok-overlay {
+            position: absolute;
+            bottom: 90px;
+            left: 10px;
+            right: 10px;
+            text-align: left;
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+            pointer-events: none;
+            z-index: 10;
+        }
+        .tt-desc { font-size: 14px; margin: 0; opacity: 0.9; }
+
+/* =========================================
+   🎵 音乐播放器 UI - 内嵌流光版 (Inside Glow)
+   ========================================= */
+
+#music-player-ui {
+    /* --- 1. 定位与布局 --- */
+    position: fixed !important;
+    top: 20px;
+    right: 20px;
+    z-index: 9995;
+    
+    width: 220px;
+    padding: 15px; /* 内容内边距 */
+    
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    
+    /* --- 2. 核心：裁剪溢出 --- */
+    overflow: hidden; /* 关键！把溢出的光切掉 */
+    border-radius: 10px; /* 整体圆角 */
+    
+    /* 初始状态背景（暂停时显示） */
+    background: #0a000f; 
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+    
+    /* 字体颜色 */
+    color: var(--cyan);
+    user-select: none;
+}
+
+/* --- 3. 旋转的光盘 (只在播放时出现) --- */
+#music-player-ui.playing-beat::before {
+    content: '';
+    position: absolute;
+    /* 居中定位 */
+    top: 50%;
+    left: 50%;
+    /* 放大到宽度的2倍，确保旋转时能覆盖四角 */
+    width: 200%; 
+    height: 200%; 
+    
+    /* 赛博配色流光 */
+    background: conic-gradient(
+        transparent, 
+        var(--neon-pink), 
+        transparent 30%
+    );
+    
+    /* 旋转动画：中心点旋转 */
+    transform: translate(-50%, -50%); 
+    animation: rotate-inside 4s linear infinite;
+    
+    z-index: -2; /* 放在最底层 */
+}
+
+/* --- 4. 内部遮罩层 (用来挡住中间，形成边框效果) --- */
+/* 注意：这个必须一直存在，用来承载黑色背景 */
+#music-player-ui::after {
+    content: '';
+    position: absolute;
+    z-index: -1; /* 放在光盘上面，文字下面 */
+    
+    /* 核心：inset 决定边框粗细 */
+    /* 比如这里设为 3px，那么流光边框就是 3px 宽 */
+    inset: 3px; 
+    
+    background: #0a000f; /* 必须和网页背景一致或深色 */
+    border-radius: 8px; /* 比父元素稍微小一点 */
+}
+
+/* --- 5. 动画定义 --- */
+@keyframes rotate-inside {
+    0% { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* --- 6. 播放时的微动效 (可选) --- */
+#music-player-ui.playing-beat {
+    /* 微微发光，增加氛围感，但不溢出 */
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.2); 
+}
+
+/* --- 7. 内部控件样式 (保持不变) --- */
+.player-controls { 
+    display: flex; 
+    gap: 15px; 
+    align-items: center; 
+    margin-bottom: 8px; 
+    width: 100%; 
+    justify-content: center;
+    position: relative; /* 提升层级，防止被遮挡 */
+    z-index: 10;
+}
+
+.player-btn { 
+    cursor: pointer; 
+    font-size: 24px; 
+    transition: 0.2s; 
+    text-shadow: 0 0 5px var(--cyan);
+}
+.player-btn:active { transform: scale(0.9); color: #fff; }
+
+.track-info { 
+    font-size: 14px; 
+    width: 100%; 
+    overflow: hidden; 
+    white-space: nowrap; 
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    padding-top: 4px; 
+    text-shadow: 0 0 2px var(--neon-pink);
+    position: relative; /* 提升层级 */
+    z-index: 10;
+}
+
+/* =========================================
+   📱 Xi-Tok 底部表情互动区 (Telegram 风格)
+   ========================================= */
+
+/* 1. 调整布局：让视频和表情栏垂直排列 */
+.tiktok-item {
+    display: flex;
+    flex-direction: column;
+    background: #000;
+}
+
+.tiktok-item video {
+    flex: 1; /* 视频占据剩余空间 */
+    width: 100%;
+    /* 这里的 height auto 很重要，防止视频被压扁 */
+    height: auto; 
+    object-fit: contain;
+    background: #000;
+}
+
+/* 2. 底部白色容器 */
+.reaction-wrapper {
+    width: 100%;
+    min-height: 80px; /* 给表情栏留足空间 */
+    background: #fff;
+    padding: 10px 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    z-index: 20;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+}
+
+/* 3. 已有表情展示行 (胶囊按钮) */
+.active-reactions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.tg-pill {
+    background: #f0f2f5; /* 类似 TG 的浅灰底 */
+    border-radius: 20px;
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    user-select: none;
+}
+
+.tg-pill:active { transform: scale(0.95); }
+
+/* 选中状态：变成蓝色边框或背景 */
+.tg-pill.selected {
+    background: #e3f2fd;
+    border-color: #0078d7;
+    color: #0078d7;
+}
+
+.tg-emoji { font-size: 18px; }
+.tg-count { font-size: 14px; font-weight: bold; color: #333; }
+.tg-pill.selected .tg-count { color: #0078d7; }
+
+/* 4. 那个“紫色涂鸦”风格的触发按钮 */
+.add-reaction-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    /* 搞个骚气的紫色渐变 */
+    background: radial-gradient(circle, #ff007c, #800040); 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    margin-left: auto; /* 把它推到最右边 */
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    border: 2px solid #fff;
+    position: absolute; /* 绝对定位在右下角 */
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.add-reaction-btn:hover { transform: translateY(-50%) rotate(90deg); }
+
+/* 5. 弹出式表情选择面板 */
+.emoji-picker-panel {
+    position: absolute;
+    bottom: 100%; /* 弹在白条上方 */
+    left: 0;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-top-left-radius: 15px;
+    border-top-right-radius: 15px;
+    padding: 15px;
+    display: none; /* 默认隐藏 */
+    flex-wrap: wrap;
+    gap: 15px;
+    box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+    animation: slideUp 0.2s ease-out;
+}
+
+/* 展开后的动画 */
+@keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.picker-emoji {
+    font-size: 32px;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+.picker-emoji:hover { transform: scale(1.2); }
+
+/* 下箭头展开按钮 */
+.expand-arrow {
+    width: 32px;
+    height: 32px;
+    background: #e4e6eb;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    color: #666;
+    font-size: 14px;
+}
+
+/* +1 动画优化 */
+.fly-anim {
+    position: absolute;
+    font-size: 24px;
+    color: #ff007c;
+    font-weight: bold;
+    animation: flyUp 0.8s forwards;
+    pointer-events: none;
+    z-index: 999;
+    text-shadow: 1px 1px 0 #fff;
+}
+
+
+/* 好结局：通关密语提示框 */
+.passphrase-box { margin:12px auto 0; padding:10px 14px; border:3px dashed #d6006f; background:rgba(255,255,255,0.85); color:#d6006f; max-width:90%; }
+.passphrase-box p { margin:4px 0; }
+.passphrase-box b { font-size:20px; letter-spacing:2px; }
+
+/* =========================================
+   成就按钮与结局成就面板
+   ========================================= */
+#btn-achievements { position: relative; }
+.ach-badge {
+    position: absolute; top: -8px; right: -18px; font-style: normal;
+    font-size: 12px; line-height: 1; padding: 2px 4px; border-radius: 3px;
+    background: var(--neon-pink); color: #fff; font-family: 'VT323', monospace !important;
+}
+#ach-overlay {
+    position: fixed; inset: 0; z-index: 10050; display: none;
+    justify-content: center; align-items: center;
+    background: rgba(10, 0, 15, 0.82); backdrop-filter: blur(3px);
+}
+.ach-panel {
+    width: min(560px, 92vw); max-height: 86vh; display: flex; flex-direction: column;
+    background: var(--bg-color); border: 3px solid var(--neon-pink);
+    box-shadow: 6px 6px 0 var(--deep-purple), 0 0 24px rgba(255, 0, 124, 0.45);
+    color: #fff;
+}
+.ach-titlebar {
+    display: flex; justify-content: space-between; padding: 6px 12px;
+    background: var(--neon-pink); color: #fff; font-size: 14px;
+}
+.ach-close { cursor: pointer; }
+.ach-summary { padding: 14px 16px 8px; border-bottom: 1px dotted var(--neon-pink); }
+.ach-count { font-size: 28px; color: var(--cyan); text-shadow: 2px 2px 0 #000; }
+.ach-bar { height: 10px; margin: 8px 0 6px; background: #1a0526; border: 1px solid var(--neon-pink); }
+.ach-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--neon-pink), var(--cyan)); transition: width 0.5s; }
+.ach-hint { font-size: 12px; color: var(--light-pink); }
+.ach-list { overflow-y: auto; padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+.ach-item {
+    display: flex; align-items: center; gap: 12px; padding: 8px 10px;
+    border: 1px solid #3a1050; background: #14001d;
+}
+.ach-item.on { border-color: var(--neon-pink); background: linear-gradient(90deg, #2a003b, #14001d); }
+.ach-item.off { opacity: 0.55; filter: grayscale(0.7); }
+.ach-item.secret.off { border-style: dashed; }
+.ach-icon { font-size: 28px; width: 42px; text-align: center; flex-shrink: 0; }
+.ach-info { flex: 1; min-width: 0; }
+.ach-name { font-size: 16px; color: #fff; }
+.ach-item.on .ach-name { color: var(--cyan); }
+.ach-desc { font-size: 12px; color: var(--light-pink); margin-top: 2px; }
+.ach-kind { font-size: 11px; padding: 2px 6px; border: 1px solid var(--neon-pink); color: var(--neon-pink); white-space: nowrap; }
+
+#ach-toast {
+    position: fixed; left: 50%; top: 20px; transform: translate(-50%, -140%);
+    z-index: 10060; display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px; background: #000; border: 2px solid var(--cyan);
+    color: #fff; box-shadow: 0 0 16px rgba(0, 243, 255, 0.5);
+    transition: transform 0.4s;
+}
+#ach-toast.show { transform: translate(-50%, 0); }
+.ach-toast-icon { font-size: 28px; }
+.ach-toast-head { font-size: 12px; color: var(--cyan); }
+.ach-toast-name { font-size: 16px; }
+
+/* =========================================
+   Happy Ending 界面（精装版）
+   ========================================= */
+.good-end { overflow: hidden; }
+.good-end::before {
+    content: ''; position: absolute; inset: 0; z-index: 0;
+    background: linear-gradient(160deg, rgba(255, 183, 213, 0.88), rgba(255, 105, 180, 0.72));
+}
+.hp-hearts { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.hp-hearts span {
+    position: absolute; bottom: -40px; font-size: 22px; opacity: 0;
+    animation: hpFloat 7s linear infinite;
+}
+.hp-hearts span:nth-child(1) { left: 6%;  animation-delay: 0s; }
+.hp-hearts span:nth-child(2) { left: 18%; animation-delay: 1.4s; font-size: 28px; }
+.hp-hearts span:nth-child(3) { left: 31%; animation-delay: 3.1s; }
+.hp-hearts span:nth-child(4) { left: 46%; animation-delay: 0.8s; font-size: 26px; }
+.hp-hearts span:nth-child(5) { left: 60%; animation-delay: 2.5s; }
+.hp-hearts span:nth-child(6) { left: 72%; animation-delay: 4.2s; font-size: 30px; }
+.hp-hearts span:nth-child(7) { left: 84%; animation-delay: 1.9s; }
+.hp-hearts span:nth-child(8) { left: 93%; animation-delay: 3.8s; font-size: 24px; }
+@keyframes hpFloat {
+    0%   { transform: translateY(0) rotate(-10deg); opacity: 0; }
+    15%  { opacity: 0.9; }
+    100% { transform: translateY(-620px) rotate(14deg); opacity: 0; }
+}
+.hp-window {
+    position: relative; z-index: 2; width: min(92%, 440px); max-height: 94%;
+    display: flex; flex-direction: column;
+    background: #fff0f7; border: 3px solid #fff;
+    outline: 3px solid var(--neon-pink);
+    box-shadow: 6px 6px 0 var(--deep-purple), 0 0 28px rgba(255, 255, 255, 0.8);
+    animation: hpPop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes hpPop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.hp-titlebar {
+    display: flex; justify-content: space-between; padding: 4px 10px;
+    background: var(--neon-pink); color: #fff; font-size: 13px; text-align: left;
+}
+.hp-body { padding: 14px 16px 16px; overflow-y: auto; color: #d6006f; }
+.hp-title {
+    font-size: 34px; margin: 0 0 6px; color: #fff;
+    text-shadow: 2px 2px 0 var(--neon-pink), 4px 4px 0 var(--deep-purple);
+    animation: hpShimmer 2.4s ease-in-out infinite alternate;
+}
+@keyframes hpShimmer { from { filter: brightness(1); } to { filter: brightness(1.25) drop-shadow(0 0 8px #fff); } }
+.hp-lead { font-size: 16px; font-weight: bold; margin: 6px 0 12px; line-height: 1.5; }
+.hp-rewards {
+    list-style: none; margin: 0 0 12px; padding: 8px 12px; text-align: left;
+    background: #fff; border: 2px dashed var(--neon-pink);
+}
+.hp-rewards li { padding: 3px 0; font-size: 15px; }
+.hp-check { display: inline-block; width: 20px; color: #2aa84a; font-weight: bold; }
+.hp-pass {
+    margin: 0 0 12px; max-width: 100%;
+    background: #14001d; color: var(--cyan); border: 2px solid var(--cyan);
+    box-shadow: 0 0 14px rgba(0, 243, 255, 0.45);
+}
+.hp-pass-title { color: #fff; font-size: 15px; }
+.hp-pass b { color: var(--neon-pink); font-size: 22px; text-shadow: 0 0 8px rgba(255, 0, 124, 0.8); }
+.hp-pass-note { font-size: 12px; color: var(--light-pink); }
+.hp-again { margin-top: 0; }
