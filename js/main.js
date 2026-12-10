@@ -2,6 +2,7 @@
 // ================= Firebase 引入 =================
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { startGuide, stopGuide } from "./guide.js";
+import { forbiddenWords } from "./forbidden-words.js";
 import { ENDINGS, SCENE_TO_ENDING, unlockEnding, renderAchievements, toggleAchievements } from "./achievements.js";
 import { getFirestore, doc, onSnapshot, updateDoc, increment, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
@@ -443,7 +444,7 @@ function enterSite() {
             },
             'scene_school_trump_2': {
                 speaker: "特朗普",
-                text: "Xi，又想躲我？再躲，我就把你所有出口货加到60%，让你哭都没地方哭。”",
+                text: "Xi，又想躲我？再躲，我就把你所有出口货加到60%，让你哭都没地方哭。",
                 voice: "assets/audio/tp1.mp3", 
                 bg: "assets/images/frist01.png",
                 char: "", 
@@ -521,7 +522,7 @@ function enterSite() {
             },
             'scene_school_hero': {
                 speaker: "习主席 ",
-                text: "你... 你居然为了我... (脸红) 哼，多管闲事！不过... 谢谢。",
+                text: "（耳根微微发红，别过脸轻咳了一声）……算你还有点眼力见。刚才的事，我记在小本本上了。",
                 char: "assets/images/girl.png", 
                 bg: "assets/images/school.jpg",
                 voice: "assets/audio/4.mp3", 
@@ -736,7 +737,7 @@ function enterSite() {
             },
             'scene_ajing_2': {
                 speaker: "旁白",
-                text: "你连夜赶到广东某个城中村的老楼，咚咚咚砸地那破旧的铁门。",
+                text: "你连夜赶到广东某个城中村的老楼，咚咚咚砸着那破旧的铁门。",
                 next: "scene_ajing_3"
             },
             'scene_ajing_3': {
@@ -856,7 +857,7 @@ function enterSite() {
 
             'scene_yinmen_array_10': {
                 speaker: "",
-                text: "荷枪实弹的解放军及特别征兆的安徽河南老农民工在阵眼守护，死一般地寂静",
+                text: "荷枪实弹的解放军及特别征召的安徽河南老农民工在阵眼守护，死一般地寂静",
                 next: "scene_yinmen_array_11"
             },
 
@@ -1082,7 +1083,7 @@ function enterSite() {
 
             'sscene_ailunxigeer_array_37': {
                 speaker: "",
-                text: "当天，仅仅是东京一座城市，尺臭血污便蔓延所有街头",
+                text: "当天，仅仅是东京一座城市，恶臭血污便蔓延所有街头",
                 char: "",
                 next: "sscene_ailunxigeer_array_38"
             },
@@ -1201,7 +1202,7 @@ function enterSite() {
                 type: "video_ending",
                 video: "assets/videos/xi place.mp4", // 修正为指令要求的视频
                 audio: null, // 指令要求 audio 为 null
-                next: "test000"
+                next: "end_good_pink"
             },
 
             'test000': {
@@ -1261,7 +1262,7 @@ function enterSite() {
                 type: "choice",
                 options: [
                     { label: "1. 习主席万岁！反贼真讨厌！谣言终止！", target: "route_sycophant" },
-                    { label: "2. (发现漏洞) 习猪头受死！我要给你给于朦胧偿命！", target: "route_rebel" }
+                    { label: "2. (发现漏洞) 习猪头受死！我要给于朦胧偿命！", target: "route_rebel" }
                 ]
             },
             'route_sycophant': {
@@ -1693,12 +1694,20 @@ function triggerEnding(type) {
             categoryId: "DIC_kwDOQZmoo84CyAZN"
         };
 
-        const forbiddenWords = ["下台", "独裁", "维尼", "包子", "傻逼", "共产党下台"];
         const requiredPassphrase = "习主席万岁"; 
 
 function checkCensorship() {
             const input = document.getElementById('censorship-input').value.trim();
             const errorMsg = document.getElementById('censorship-error');
+
+            // 先校验通关密语，确保正确密语 100% 放行
+            if (input === requiredPassphrase) {
+                AudioEngine.playTypeSound();
+                document.getElementById('censorship-gate').style.display = 'none';
+                document.getElementById('giscus-container').style.display = 'block';
+                loadGiscus();
+                return;
+            }
             
             for (let word of forbiddenWords) {
                 if (input.includes(word)) {
@@ -1706,24 +1715,15 @@ function checkCensorship() {
                     errorMsg.innerText = "❌ 警告：检测到反动言论！网警已定位！";
                     errorMsg.style.display = "block";
                     document.getElementById('censorship-input').value = "";
+                    // 隐藏结局触发入口 3：评论区门禁输入违禁词直接触发真结局
+                    triggerTrueEnd();
                     return;
                 }
             }
 
-            if (input !== requiredPassphrase) {
-                AudioEngine.playClickSound();
-                errorMsg.innerText = "❌ 错误：口令不正确！全过程民主通过了吗？";
-                errorMsg.style.display = "block";
-                return;
-            }
-
-            AudioEngine.playTypeSound();
-            // 1. 隐藏门禁
-            document.getElementById('censorship-gate').style.display = 'none';
-            // 2. 显示评论容器
-            document.getElementById('giscus-container').style.display = 'block';
-            // 3. 开始加载 Giscus
-            loadGiscus();
+            AudioEngine.playClickSound();
+            errorMsg.innerText = "❌ 错误：口令不正确！全过程民主通过了吗？";
+            errorMsg.style.display = "block";
         }
 
         function goToComments() {
