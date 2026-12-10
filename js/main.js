@@ -32,6 +32,8 @@ window.nextStep = nextStep;
 window.skipVideo = skipVideo;
 window.goToComments = goToComments;
 window.toggleAchievements = toggleAchievements;
+window.handleGameClose = handleGameClose;
+window.handleDisagreeClick = handleDisagreeClick;
 renderAchievements();
 
 // --- 新增：音频状态管理器 ---
@@ -168,9 +170,12 @@ renderAchievements();
 
         /* --- 3. 全局变量与启动 --- */
         let playerName = "莉卡酱";
-        let watermarkClicks = 0; 
-        let canTriggerTrueEnd = false; 
-        let nextSceneAfterVideo = null; 
+        let canTriggerTrueEnd = false;
+        let gameCloseClicks = 0; // 最终选项时点击游戏窗口 [X] 的次数
+        let trueEndTriggered = false; // 防止真结局重复触发
+        let siteEnterTime = 0; // 单次访问进入时间（用于满 100 秒后检测审查元素）
+        let devtoolsTrapActive = false;
+        let nextSceneAfterVideo = null;
         let hasMetAjing = false; // 阿晶剧情开关
         let ajingClicks = 0; // 阿晶触发计数
         let canTriggerAjingRoute = false; // 阿晶触发锁
@@ -187,6 +192,8 @@ function enterSite() {
             
             updateRandomTip();
             setInterval(updateRandomTip, 8000); 
+            siteEnterTime = Date.now();
+            initDevtoolsTrap();
 
             // 同一设备二周目：已验证过身份证格式则直接跳到起名界面
             let verified = false;
@@ -201,7 +208,7 @@ function enterSite() {
         const watermark = document.getElementById('bouncing-watermark');
         let x = Math.random() * (window.innerWidth - 100);
         let y = Math.random() * (window.innerHeight - 100);
-        let dx = 2; let dy = 2;
+        let dx = 1.1; let dy = 1.1;
 
         function animateWatermark() {
             const rect = watermark.getBoundingClientRect();
@@ -215,18 +222,6 @@ function enterSite() {
 
         watermark.addEventListener('click', function() {
             stopGuide();
-            // 真结局触发 (最终选项)
-            if (canTriggerTrueEnd) {
-                watermarkClicks++;
-                AudioEngine.playClickSound();
-                const el = document.createElement('div');
-                el.innerText = "⚠";
-                el.style.cssText = `position:fixed; left:${x}px; top:${y}px; color:red; font-size:30px; font-weight:bold; pointer-events:none; z-index:10000;`;
-                document.body.appendChild(el);
-                setTimeout(()=>el.remove(), 500);
-                if (watermarkClicks >= 5) triggerTrueEnd();
-            }
-            
             // 阿晶支线触发 (不甘选项) - 指令1: 修复水印点击事件
             if (canTriggerAjingRoute) {
                 ajingClicks++;
@@ -1328,9 +1323,9 @@ function loadScene(id) {
             // --- 3. 特殊触发器逻辑 (保持不变) ---
             if (id === 'scene_hard_unwilling_choice') { canTriggerAjingRoute = true; ajingClicks = 0; } 
             else { canTriggerAjingRoute = false; }
-            if (id === 'scene_choice_final') { canTriggerTrueEnd = true; watermarkClicks = 0; } 
-            else { canTriggerTrueEnd = false; }
-            if (canTriggerAjingRoute || canTriggerTrueEnd) startGuide();
+            if (id === 'scene_choice_final') { canTriggerTrueEnd = true; gameCloseClicks = 0; } 
+            else { canTriggerTrueEnd = false; gameCloseClicks = 0; }
+            if (canTriggerAjingRoute) startGuide();
 
             // =========================================
             // ★★★ 新增：音频控制逻辑开始 ★★★
@@ -1459,12 +1454,111 @@ function triggerEnding(type) {
             }
         }
 
+        /* --- 隐藏结局（真结局）多入口触发 --- */
+        // 触发 1：最终选项时点击游戏窗口右上角 [X]（连点 2 次）
+        function handleGameClose() {
+            AudioEngine.playClickSound();
+            const btn = document.getElementById('game-close-btn');
+            const root = document.getElementById('game-root');
+            if (canTriggerTrueEnd) {
+                gameCloseClicks++;
+                if (root) {
+                    root.classList.add('shake');
+                    setTimeout(() => root.classList.remove('shake'), 400);
+                }
+                if (btn) btn.classList.add('warn');
+                if (gameCloseClicks >= 2) {
+                    triggerTrueEnd();
+                }
+            } else if (root) {
+                root.classList.add('shake');
+                setTimeout(() => root.classList.remove('shake'), 300);
+            }
+        }
+
+        // 触发 2：最终选项时点击左侧栏“不同意的请举手”
+        function handleDisagreeClick() {
+            if (canTriggerTrueEnd) {
+                AudioEngine.playClickSound();
+                triggerTrueEnd();
+            } else {
+                alert('杂鱼杂鱼~');
+            }
+        }
+
+        // 触发 4：单次访问满 100 秒后，按 F12 / 快捷键或右键打开审查元素面板时触发
+        function initDevtoolsTrap() {
+            if (devtoolsTrapActive) return;
+            devtoolsTrapActive = true;
+            const STAY_MS = 100 * 1000;
+            const isReady = () => siteEnterTime > 0 && (Date.now() - siteEnterTime >= STAY_MS) && !trueEndTriggered;
+            const isDevtoolsOpen = () => (window.outerWidth - window.innerWidth > 160) || (window.outerHeight - window.innerHeight > 160);
+            let wasOpenAt100s = false;
+            let checked100s = false;
+
+            // 快捷键拦截：满 100 秒后按 F12 / Ctrl+Shift+I/J/C / Cmd+Opt+I 直接阻止弹窗并触发
+            window.addEventListener('keydown', (e) => {
+                if (!isReady()) return;
+                const key = (e.key || '').toUpperCase();
+                const isF12 = key === 'F12' || e.keyCode === 123;
+                const isInspectCombo = (e.ctrlKey || e.metaKey) && e.shiftKey && ['I', 'J', 'C'].includes(key);
+                const isMacInspect = e.metaKey && e.altKey && ['I', 'J', 'C'].includes(key);
+                if (isF12 || isInspectCombo || isMacInspect) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    triggerTrueEnd();
+                }
+            }, true);
+
+            // 停靠式开发者工具检测（覆盖右键 -> 检查 / 审查元素）
+            const checkDocked = () => {
+                if (trueEndTriggered) return;
+                if (!isReady()) return;
+                if (!checked100s) {
+                    checked100s = true;
+                    wasOpenAt100s = isDevtoolsOpen();
+                    return;
+                }
+                const openNow = isDevtoolsOpen();
+                if (openNow && !wasOpenAt100s) {
+                    triggerTrueEnd();
+                }
+                if (!openNow) wasOpenAt100s = false;
+            };
+            setInterval(checkDocked, 800);
+            window.addEventListener('resize', checkDocked);
+            // 满 100 秒后点右键，在接下来几秒内高频复查是否打开了审查元素
+            window.addEventListener('contextmenu', () => {
+                if (!isReady()) return;
+                setTimeout(checkDocked, 400);
+                setTimeout(checkDocked, 1000);
+                setTimeout(checkDocked, 2000);
+            });
+        }
+
         function triggerTrueEnd() {
+            if (trueEndTriggered) return;
+            trueEndTriggered = true;
             stopGuide();
             unlockEnding('end_true');
             canTriggerTrueEnd = false; 
             els.choices.style.display = 'none'; 
             els.box.style.display = 'none';
+            if (els.layerId) els.layerId.style.display = 'none';
+            if (els.layerName) els.layerName.style.display = 'none';
+            if (els.video) { els.video.pause(); els.video.style.display = 'none'; }
+            if (els.skipBtn) els.skipBtn.style.display = 'none';
+            const root = document.getElementById('game-root');
+            if (root) root.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // 无法强制关闭浏览器审查元素，但在控制台内刷出红色警告文字
+            try {
+                console.clear();
+                console.log(
+                    '%c⚠ STATE SECURITY ALERT ⚠\n检测到非法审查行为，终端已锁定，正在上报信息...',
+                    'color:#ff2a2a; background:#000; font-size:20px; font-weight:bold; padding:12px 16px; border:2px solid #ff2a2a;'
+                );
+            } catch (e) {}
             
             audioBGM.pause(); 
 
@@ -1899,6 +1993,8 @@ window.nextStep = nextStep;
 window.skipVideo = skipVideo;
 window.goToComments = goToComments;
 window.toggleAchievements = toggleAchievements;
+window.handleGameClose = handleGameClose;
+window.handleDisagreeClick = handleDisagreeClick;
 renderAchievements();
 
 // 如果你的 Xi-Tok 里也有 onclick 调用，也要加：

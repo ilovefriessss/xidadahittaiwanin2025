@@ -66,7 +66,7 @@
                 </div>
             </div>
             <br>
-            <button class="choice-btn" style="font-size:14px; padding:5px;" onclick="alert('杂鱼杂鱼~')">
+            <button class="choice-btn" style="font-size:14px; padding:5px;" onclick="handleDisagreeClick()">
                 不同意的请举手
             </button>
         </aside>
@@ -83,7 +83,7 @@
             <div class="game-wrapper" id="game-root">
                 <div class="game-header">
                     <span>XI_LOVERS_FINAL.exe</span>
-                    <span>[X]</span>
+                    <span id="game-close-btn" class="game-close-btn" onclick="handleGameClose()" title="关闭">[X]</span>
                 </div>
                 <div class="game-screen">
                     <!-- 背景 -->

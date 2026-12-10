@@ -1,74 +1,94 @@
-// 隐藏剧情引导：玩家停在“可点击浮动图片”的场景一段时间后，
-// 画面缓缓向前推进，四周变暗成昏暗房间 + 电脑显示器边框，
-// 一只半透明的手伸向浮动图片并轻点，提示玩家可以去点它。
-// 不遮挡、不拦截任何按钮，其它选项照常可用。
+// 隐藏剧情引导（虚拟房间 + 虚拟显示屏）
+// 停留 3 秒后开始缓慢过渡，持续 3 秒，至第 6 秒完全到位：
+// - 电脑与平板（宽度 >= 768px）：网页平滑缩入昏暗房间的电脑显示器屏幕内
+// - 手机（宽度 < 768px）：网页平滑缩入昏暗环境里的虚拟手机屏幕内
+// 所有遮罩层均为 pointer-events: none，不影响玩家点击任何选项或浮动图片。
 
-const DELAY_MS = 7000;          // 停留多久后开始引导
+const START_DELAY_MS = 3000; // 3 秒后开始过渡，配合 3 秒 CSS 动画，第 6 秒完全到位
 let timer = null;
 let raf = null;
 let active = false;
-let handX = 0, handY = 0;
-let overlay = null, hand = null, ring = null;
+let overlay = null;
+let ring = null;
 
 function ensureDom() {
     if (overlay) return;
     overlay = document.createElement('div');
     overlay.id = 'dive-overlay';
     overlay.innerHTML = `
-        <div class="dive-room"></div>
-        <div class="dive-monitor"></div>
+        <div class="dive-ambient"></div>
+        <!-- 电脑 / 平板端：虚拟显示器与桌面 -->
+        <div class="dive-device dive-desktop">
+            <div class="dive-desk"></div>
+            <div class="dive-stand-base"></div>
+            <div class="dive-stand-neck"></div>
+            <div class="dive-screen-window">
+                <div class="dive-screen-glare"></div>
+                <div class="dive-bezel-chin">
+                    <span class="dive-brand">XI-CRT 95</span>
+                    <span class="dive-led"></span>
+                </div>
+            </div>
+        </div>
+        <!-- 手机端：虚拟手机机身 -->
+        <div class="dive-device dive-mobile">
+            <div class="dive-phone-window">
+                <div class="dive-phone-notch">
+                    <span class="dive-phone-speaker"></span>
+                    <span class="dive-phone-cam"></span>
+                </div>
+                <div class="dive-phone-btn-l1"></div>
+                <div class="dive-phone-btn-l2"></div>
+                <div class="dive-phone-btn-r"></div>
+                <div class="dive-screen-glare"></div>
+                <div class="dive-phone-homebar"></div>
+            </div>
+        </div>
+        <!-- 跟随浮动图片的轻柔脉冲光环 -->
         <div class="dive-ring"></div>
-        <svg class="dive-hand" viewBox="0 0 120 160" aria-hidden="true">
-            <defs>
-                <linearGradient id="dive-skin" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#ffe0cf"/><stop offset="1" stop-color="#e9a98e"/>
-                </linearGradient>
-            </defs>
-            <g fill="url(#dive-skin)" stroke="#5a2a3a" stroke-width="3" stroke-linejoin="round">
-                <rect x="46" y="4" width="24" height="86" rx="12"/>
-                <rect x="30" y="70" width="64" height="70" rx="22"/>
-                <rect x="72" y="66" width="18" height="40" rx="9"/>
-                <rect x="88" y="72" width="16" height="36" rx="8"/>
-                <path d="M34 98 L14 84 Q8 80 14 74 Q20 70 26 76 L42 90 Z"/>
-                <rect x="34" y="130" width="52" height="30" rx="6"/>
-            </g>
-        </svg>`;
+    `;
     document.body.appendChild(overlay);
-    hand = overlay.querySelector('.dive-hand');
     ring = overlay.querySelector('.dive-ring');
 }
 
 function follow() {
     if (!active) return;
     const wm = document.getElementById('bouncing-watermark');
-    if (wm) {
+    if (wm && ring) {
         const r = wm.getBoundingClientRect();
         const tx = r.left + r.width / 2;
         const ty = r.top + r.height / 2;
-        // 手慢慢飘向图片，手指尖对准图片中心偏下
-        handX += (tx - handX) * 0.06;
-        handY += (ty - handY) * 0.06;
-        hand.style.transform = `translate(${handX - 52}px, ${handY - 6}px)`;
         ring.style.transform = `translate(${tx - 60}px, ${ty - 60}px)`;
     }
     raf = requestAnimationFrame(follow);
 }
 
+function updateTransformOrigin() {
+    const main = document.getElementById('main-container');
+    if (!main) return;
+    const rect = main.getBoundingClientRect();
+    // 电脑/平板端屏幕窗口略偏上（留出底部底座与桌面），手机端居中
+    const centerRatio = window.innerWidth >= 768 ? 0.44 : 0.5;
+    const originY = Math.max(0, window.innerHeight * centerRatio - rect.top);
+    main.style.transformOrigin = `50% ${originY}px`;
+}
+
 function begin() {
     ensureDom();
+    updateTransformOrigin();
     active = true;
-    handX = window.innerWidth * 0.5;
-    handY = window.innerHeight + 80;
+    // 强制触发一次重排，确保从初始态平滑过渡 3 秒
+    void overlay.offsetWidth;
     document.body.classList.add('dive-on');
     overlay.classList.add('show');
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(follow);
 }
 
-// 进入可触发场景时调用：延迟一段时间后开始引导
+// 进入可触发场景时调用：3 秒后启动渐进过渡，第 6 秒完全到位
 export function startGuide() {
     stopGuide();
-    timer = setTimeout(begin, DELAY_MS);
+    timer = setTimeout(begin, START_DELAY_MS);
 }
 
 // 离开场景 / 玩家点中图片 / 进入结局时调用
