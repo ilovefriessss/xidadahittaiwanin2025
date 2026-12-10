@@ -120,6 +120,18 @@
                         <button class="choice-btn" onclick="submitName()">确认</button>
                     </div>
 
+                    <!-- 对话回看按钮与面板（进入剧情后显示，触发结局后隐藏禁用） -->
+                    <button id="backlog-btn" class="win95-backlog-btn" onclick="toggleBacklog()" title="查看对话历史">📜 回看</button>
+                    <div id="backlog-modal" class="backlog-modal" onclick="toggleBacklog(false)">
+                        <div class="backlog-window" onclick="event.stopPropagation()">
+                            <div class="backlog-header">
+                                <span>📜 BACKLOG.txt — 对话记录</span>
+                                <span class="win95-ctrl-btn game-close-btn" onclick="toggleBacklog(false)" title="关闭">×</span>
+                            </div>
+                            <div class="backlog-body" id="backlog-list"></div>
+                        </div>
+                    </div>
+
                     <!-- 对话框 -->
                     <div class="dialogue-box" id="d-box" onclick="nextStep()">
                         <div class="speaker-name" id="g-speaker">???</div>

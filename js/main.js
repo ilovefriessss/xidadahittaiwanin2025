@@ -34,6 +34,8 @@ window.goToComments = goToComments;
 window.toggleAchievements = toggleAchievements;
 window.handleGameClose = handleGameClose;
 window.handleDisagreeClick = handleDisagreeClick;
+window.toggleBacklog = toggleBacklog;
+window.replayBacklogVoice = replayBacklogVoice;
 renderAchievements();
 
 // --- 新增：音频状态管理器 ---
@@ -179,6 +181,9 @@ renderAchievements();
         let hasMetAjing = false; // 阿晶剧情开关
         let ajingClicks = 0; // 阿晶触发计数
         let canTriggerAjingRoute = false; // 阿晶触发锁
+        let dialogueHistory = []; // 本局对话回看记录（最多 150 条）
+        let isEndingReached = false; // 是否已进入结局（进入后禁止回看）
+        let replayVoiceAudio = null; // 回看重播语音实例
 
 function enterSite() {
             document.getElementById('start-screen-overlay').style.display = 'none';
@@ -281,8 +286,62 @@ function enterSite() {
             loadScene('scene_greeting'); 
         }
 
+        /* --- 对话回看（Backlog）系统 --- */
+        function pushBacklog(speaker, htmlText, voice) {
+            dialogueHistory.push({ speaker, text: htmlText, voice: voice || null });
+            if (dialogueHistory.length > 150) dialogueHistory.shift();
+        }
+
+        function setBacklogVisible(show) {
+            const btn = document.getElementById('backlog-btn');
+            if (btn) btn.style.display = (show && !isEndingReached) ? 'inline-flex' : 'none';
+            if (!show || isEndingReached) toggleBacklog(false);
+        }
+
+        function replayBacklogVoice(src) {
+            if (!src || isEndingReached) return;
+            try {
+                if (replayVoiceAudio) { replayVoiceAudio.pause(); replayVoiceAudio = null; }
+                if (currentVoice) { currentVoice.pause(); currentVoice = null; }
+                replayVoiceAudio = new Audio(src);
+                replayVoiceAudio.play().catch(() => {});
+            } catch (e) {}
+        }
+
+        function toggleBacklog(force) {
+            const modal = document.getElementById('backlog-modal');
+            const list = document.getElementById('backlog-list');
+            if (!modal || !list) return;
+            if (isEndingReached) {
+                modal.style.display = 'none';
+                return;
+            }
+            const open = typeof force === 'boolean' ? force : modal.style.display !== 'flex';
+            if (!open) {
+                modal.style.display = 'none';
+                if (replayVoiceAudio) { replayVoiceAudio.pause(); replayVoiceAudio = null; }
+                return;
+            }
+            if (dialogueHistory.length === 0) {
+                list.innerHTML = '<div class="backlog-empty">暂无对话记录</div>';
+            } else {
+                list.innerHTML = dialogueHistory.map((item, idx) => `
+                    <div class="backlog-entry">
+                        <div class="backlog-entry-head">
+                            <span class="backlog-speaker">${item.speaker}</span>
+                            ${item.voice ? `<button class="backlog-voice-btn" onclick="replayBacklogVoice('${item.voice.replace(/'/g, "\\'")}')" title="重播语音">🔊</button>` : ''}
+                        </div>
+                        <div class="backlog-text">${item.text}</div>
+                    </div>
+                `).join('');
+            }
+            modal.style.display = 'flex';
+            list.scrollTop = list.scrollHeight;
+        }
+
         /* --- 强制视频播放逻辑 (指令2: 修复视频播放函数) --- */
         function playEndingVideo(videoSrc, audioUrl, nextSceneId) {
+            setBacklogVisible(false);
             // 1. 暂停BGM
             audioBGM.pause();
             
@@ -1379,6 +1438,7 @@ function loadScene(id) {
 
 
             // --- 4. 界面渲染逻辑 (保持不变) ---
+            setBacklogVisible(true);
             if (data.type === "choice") {
                 els.choices.innerHTML = ''; els.choices.style.display = 'flex';
                 els.box.style.display = 'none';
@@ -1400,8 +1460,10 @@ function loadScene(id) {
 
             if (data.shake) { els.char.classList.add('shake'); setTimeout(()=>els.char.classList.remove('shake'), 500); }
 
-            els.speaker.innerText = data.speaker.replace('{name}', playerName);
+            const resolvedSpeaker = data.speaker.replace('{name}', playerName);
+            els.speaker.innerText = resolvedSpeaker;
             let content = data.text.replace('{name}', playerName);
+            pushBacklog(resolvedSpeaker, content, data.voice);
             els.text.innerHTML = ''; isTyping = true; let i = 0;
             function type() {
                 if (!isTyping) { els.text.innerHTML = content; return; }
@@ -1422,6 +1484,8 @@ function loadScene(id) {
         }
 
 function triggerEnding(type) {
+            isEndingReached = true;
+            setBacklogVisible(false);
             unlockEnding(type);
             // 隐藏对话框，暂停背景音乐
             els.box.style.display = 'none'; 
@@ -1539,6 +1603,8 @@ function triggerEnding(type) {
         function triggerTrueEnd() {
             if (trueEndTriggered) return;
             trueEndTriggered = true;
+            isEndingReached = true;
+            setBacklogVisible(false);
             stopGuide();
             unlockEnding('end_true');
             canTriggerTrueEnd = false; 
@@ -1995,6 +2061,8 @@ window.goToComments = goToComments;
 window.toggleAchievements = toggleAchievements;
 window.handleGameClose = handleGameClose;
 window.handleDisagreeClick = handleDisagreeClick;
+window.toggleBacklog = toggleBacklog;
+window.replayBacklogVoice = replayBacklogVoice;
 renderAchievements();
 
 // 如果你的 Xi-Tok 里也有 onclick 调用，也要加：

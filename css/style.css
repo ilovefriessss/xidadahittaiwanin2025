@@ -850,6 +850,60 @@
 .hp-pass-note { font-size: 12px; color: var(--light-pink); }
 .hp-again { margin-top: 0; }
 
+/* =========================================
+   对话回看（Backlog）按钮与弹窗
+   ========================================= */
+.win95-backlog-btn {
+    position: absolute; top: 10px; right: 10px; z-index: 45;
+    display: none; align-items: center; gap: 4px;
+    padding: 4px 10px; font-size: 13px; font-weight: bold;
+    background: var(--win95-gray); color: #000; border: none; cursor: pointer;
+    box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #fff, inset -2px -2px 0 #808080, 2px 2px 0 #000;
+}
+.win95-backlog-btn:hover { background: var(--neon-pink); color: #fff; }
+.win95-backlog-btn:active { box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 #fff; }
+
+.backlog-modal {
+    position: absolute; inset: 0; z-index: 60; display: none;
+    justify-content: center; align-items: center;
+    background: rgba(8, 0, 18, 0.78);
+    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+    padding: 14px;
+}
+.backlog-window {
+    width: 100%; height: 100%; max-width: 620px; max-height: 410px;
+    display: flex; flex-direction: column;
+    background: #140024;
+    border: 2px solid #fff; border-right-color: #404040; border-bottom-color: #404040;
+    box-shadow: inset 1px 1px 0 #dfdfdf, 5px 5px 0 #000, 0 0 18px rgba(0, 243, 255, 0.35);
+}
+.backlog-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 4px 8px; color: #fff; font-size: 13px; font-weight: bold;
+    background: linear-gradient(90deg, #000080 0%, #1084d0 68%, #ff007c 100%);
+}
+.backlog-body {
+    flex: 1; overflow-y: auto; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 8px;
+}
+.backlog-empty { text-align: center; color: var(--light-pink); margin-top: 30px; font-size: 14px; }
+.backlog-entry {
+    padding: 8px 10px; background: rgba(34, 4, 54, 0.85);
+    border-left: 3px solid var(--cyan); border-bottom: 1px dotted rgba(255, 183, 213, 0.25);
+}
+.backlog-entry-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.backlog-speaker {
+    font-size: 13px; font-weight: bold; color: #fff;
+    background: var(--neon-pink); padding: 1px 7px;
+}
+.backlog-voice-btn {
+    background: var(--win95-gray); color: #000; border: none; cursor: pointer;
+    padding: 1px 6px; font-size: 12px;
+    box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #fff;
+}
+.backlog-voice-btn:hover { background: var(--cyan); }
+.backlog-text { font-size: 14px; color: #fff; line-height: 1.5; word-break: break-word; }
+
 .game-close-btn { cursor: pointer; transition: color 0.15s, background 0.15s; }
 .game-close-btn:hover { background: var(--neon-pink); color: #fff; }
 .game-close-btn.warn { background: #ff0000; color: #fff; }
