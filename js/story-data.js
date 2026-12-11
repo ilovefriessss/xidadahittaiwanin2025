@@ -386,7 +386,7 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
             'scene_yinmen_array_4': {
                 speaker: "小偷阿晶（发狂地狞笑）",
                 text: "《掰阴噬界门阵》就用女人的阴穴、怨气、秽潮，撕开现实，让漢族的真正母亲 -- 伟大阴母(人类的器官无法念出她的真实名字)！！！降临！！！就把整个太平洋舰队吞进子宫深渊，永世不得超生！",
-                bgm: "assets/audio/thesea001.mp3",
+                bgm: "assets/audio/mountains.mp3",
                 next: "scene_yinmen_array_5"
             },
 
@@ -466,7 +466,6 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
                 speaker: "",
                 text: "三亿女性同时高潮喷射（处女破膜的血+爱液+尿液+经血）形成百米高的“秽潮海啸”，覆盖了整个东海海面。",
                 char: "",
-                bgm: "stop",
                 next: "scene_yinmen_array_13"
             },
 
@@ -474,7 +473,6 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
                 speaker: "美军少校",
                 text: "长官！！整个舰队雷达及电子设备全部失灵！是否集体撤退。中国大陆架就在前方",
                 char: "",
-                sfx: "assets/audio/thesea002.mp3", 
                 next: "scene_yinmen_array_14"
             },
 
@@ -538,6 +536,7 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
                 speaker: "",
                 text: "(纵是见多识广的习主席也难免惊出一身冷汗)",
                 char: "",
+                bgm: "stop",
                 next: "sscene_yinmen_array_23"
             },
 

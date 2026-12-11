@@ -25,6 +25,7 @@ let trueEndTriggered = false;
 let siteEnterTime = 0;
 let devtoolsTrapActive = false;
 let nextSceneAfterVideo = null;
+let skipBtnTimer = null;
 let hasMetAjing = false;
 let ajingClicks = 0;
 let canTriggerAjingRoute = false;
@@ -184,6 +185,7 @@ function playEndingVideo(videoSrc, audioUrl, nextSceneId) {
     }
 
     nextSceneAfterVideo = nextSceneId;
+    els.video.loop = false;
     els.video.src = videoSrc;
     els.video.load();
     els.video.style.display = 'block';
@@ -198,13 +200,16 @@ function playEndingVideo(videoSrc, audioUrl, nextSceneId) {
         setTimeout(() => skipVideo(), 2000);
     });
 
-    setTimeout(() => {
+    clearTimeout(skipBtnTimer);
+    skipBtnTimer = setTimeout(() => {
         els.skipBtn.style.display = 'block';
     }, 5000);
 }
 
 export function skipVideo() {
     const els = getEls();
+    clearTimeout(skipBtnTimer);
+    skipBtnTimer = null;
     audioVideoTrack.pause();
     audioVideoTrack.src = '';
     audioVideoTrack.load();
@@ -218,8 +223,14 @@ export function skipVideo() {
 
     if (getIsMusicPlaying()) audioBGM.play();
 
-    if (nextSceneAfterVideo) {
-        loadScene(nextSceneAfterVideo);
+    const target = nextSceneAfterVideo;
+    nextSceneAfterVideo = null;
+    if (target) {
+        if (target.startsWith('end_')) {
+            triggerEnding(target);
+        } else {
+            loadScene(target);
+        }
     }
 }
 

@@ -14,7 +14,7 @@ function normalizeTrueWay(way) {
 // 全部结局清单。hidden:true 的结局解锁前不显示名称和描述。
 // 想改名字、描述、图标，直接改这里即可。
 export const ENDINGS = [
-    { id: 'end_good',            icon: '❤',  title: 'HAPPY ENDING',       kind: '好结局', desc: '和习主席生下了八个孩子过上了没羞没臊幸福生活！' },
+    { id: 'end_good',            icon: '❤',  title: 'HAPPY ENDING',       kind: '好结局', desc: '加入「人类命运共同体」的伟大计划，过上了幸福生活！' },
     { id: 'end_good_pink',       icon: '🌸', title: 'TRUE LOVE ENDING',   kind: '好结局', desc: '文科生救国！中日亲善！' },
     { id: 'side_win',            icon: '🗿', title: '支线结局：胜利',      kind: '支线',   desc: '阿晶支线的胜利结局。' },
     { id: 'side_lose',           icon: '💥', title: '支线结局：败北',      kind: '支线',   desc: '支线任务失败的结局。' },
