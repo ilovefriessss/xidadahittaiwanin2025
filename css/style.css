@@ -220,16 +220,199 @@
             }
         }
 
-        /* 专注宽屏/横屏切换模式 */
-        #btn-view-mode.active-mode { color: var(--neon-pink); filter: drop-shadow(0 0 6px var(--neon-pink)); }
-        body.wide-view-mode .sidebar { display: none; }
-        body.wide-view-mode .container {
-            max-width: 1180px;
-            grid-template-columns: 1fr;
-            padding: 8px;
+        /* 手机端自动横屏切换模式（📱 按钮） */
+        #btn-landscape.active-landscape {
+            color: var(--cyan);
+            filter: drop-shadow(0 0 6px var(--cyan));
+            transform: rotate(90deg);
+            display: inline-block;
+            transition: transform 0.25s ease, filter 0.25s ease;
         }
-        body.wide-view-mode .game-screen {
-            height: min(76vh, 620px) !important;
+        /* 真横屏或横向小屏时的紧凑布局优化 */
+        @media (max-height: 520px) and (orientation: landscape) {
+            body { padding-top: 52px; }
+            #music-player-ui {
+                top: 4px !important;
+                left: 8px !important;
+                right: 8px !important;
+                width: auto !important;
+                padding: 4px 10px !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                gap: 8px;
+            }
+            #music-player-ui .player-controls { margin-bottom: 0; gap: 10px; }
+            #music-player-ui .track-info { border-top: none; border-left: 1px dotted var(--neon-pink); padding: 0 0 0 8px; }
+            .container { grid-template-columns: 1fr; padding: 6px 12px; max-width: 100%; }
+            .container .sidebar { order: 2; }
+            .container main { order: 1; }
+            .game-screen { height: calc(100vh - 96px) !important; min-height: 260px; }
+            .dialogue-box { height: 106px !important; font-size: 14px; padding: 10px 12px !important; }
+        }
+        body.mobile-landscape-active .sidebar { display: none; }
+        body.mobile-landscape-active .container {
+            max-width: 100%;
+            grid-template-columns: 1fr;
+            padding: 6px 12px;
+        }
+        body.mobile-landscape-active .game-screen {
+            height: calc(100vh - 104px) !important;
+            min-height: 280px;
+        }
+        /* iOS Safari 等不支持 screen.orientation.lock 时的 CSS 90° 横屏兜底 */
+        body.mobile-landscape-fallback {
+            position: fixed;
+            top: 0;
+            left: 100vw;
+            width: 100vh;
+            height: 100vw;
+            transform: rotate(90deg);
+            transform-origin: top left;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-top: 56px;
+        }
+        body.mobile-landscape-fallback #music-player-ui {
+            position: fixed;
+            top: 6px !important;
+            left: 8px !important;
+            right: 8px !important;
+            width: calc(100vh - 16px) !important;
+        }
+        body.mobile-landscape-fallback .game-screen {
+            height: calc(100vw - 104px) !important;
+        }
+
+        /* 横屏提示 & 分享复制提示 Toast */
+        #orientation-toast,
+        #share-toast {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%) translateY(16px);
+            background: rgba(14, 4, 24, 0.94);
+            color: var(--cyan);
+            border: 1px solid var(--cyan);
+            box-shadow: 0 0 14px rgba(0, 243, 255, 0.45);
+            padding: 8px 16px;
+            font-size: 13px;
+            border-radius: 4px;
+            z-index: 100001;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            white-space: nowrap;
+            max-width: 90vw;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        #orientation-toast.show,
+        #share-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 手风琴多平台分享组件（蒸汽波 + Win95 风格，纯 SVG 图标） */
+        .share-accordion {
+            margin-top: 12px;
+            border: 1px solid rgba(0, 243, 255, 0.55);
+            background: rgba(10, 2, 20, 0.72);
+            box-shadow: 3px 3px 0 rgba(255, 0, 124, 0.45);
+            overflow: hidden;
+        }
+        .share-accordion-trigger {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: linear-gradient(90deg, rgba(255, 0, 124, 0.22), rgba(0, 243, 255, 0.14));
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .share-accordion-trigger:hover {
+            background: linear-gradient(90deg, rgba(255, 0, 124, 0.4), rgba(0, 243, 255, 0.26));
+            color: var(--cyan);
+        }
+        .share-trigger-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .share-trigger-icon,
+        .share-chevron {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+        .share-chevron {
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .share-accordion.open .share-chevron {
+            transform: rotate(180deg);
+        }
+        .share-accordion-panel {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .share-accordion.open .share-accordion-panel {
+            grid-template-rows: 1fr;
+        }
+        .share-accordion-inner {
+            overflow: hidden;
+        }
+        .share-accordion-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 8px 10px 10px;
+            border-top: 1px dashed rgba(0, 243, 255, 0.35);
+        }
+        .share-item-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #f3eaff;
+            font-family: inherit;
+            font-size: 13px;
+            cursor: pointer;
+            text-align: left;
+            transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .share-item-btn:hover {
+            transform: translateX(3px);
+            border-color: var(--brand-color, var(--cyan));
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 10px color-mix(in srgb, var(--brand-color, #00f3ff) 45%, transparent);
+        }
+        .share-item-icon {
+            width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--brand-color, #fff);
+            flex-shrink: 0;
+        }
+        .share-item-icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .share-item-name {
+            flex: 1;
+            font-weight: 500;
         }
         /* Xi-Tok 手机端静音自动播放时的“点击开声音”提示按钮 */
         .tt-unmute-btn {
@@ -743,31 +926,57 @@
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
+    padding-right: 54px; /* 为右侧 ✨ 触发按钮留出安全距离 */
 }
 
 .tg-pill {
     background: #f0f2f5; /* 类似 TG 的浅灰底 */
     border-radius: 20px;
     padding: 4px 10px;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 5px;
     cursor: pointer;
     border: 1px solid transparent;
-    transition: all 0.2s;
+    font-family: inherit;
+    outline: none;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
     user-select: none;
 }
 
-.tg-pill:active { transform: scale(0.95); }
+.tg-pill:active { transform: scale(0.92); }
 
-/* 选中状态：变成蓝色边框或背景 */
+/* 选中状态：Telegram 风格蓝底与柔和光晕 */
 .tg-pill.selected {
-    background: #e3f2fd;
-    border-color: #0078d7;
+    background: #dff0ff;
+    border-color: #3390ec;
     color: #0078d7;
+    box-shadow: 0 1px 6px rgba(51, 144, 236, 0.28);
 }
 
-.tg-emoji { font-size: 18px; }
+.tg-pill.tg-pill-pop {
+    animation: tgPillPop 0.36s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+@keyframes tgPillPop {
+    0%   { transform: scale(0.84); }
+    45%  { transform: scale(1.16); }
+    100% { transform: scale(1); }
+}
+
+.tg-emoji {
+    font-size: 18px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.tg-custom-emoji {
+    width: 22px;
+    height: 22px;
+    object-fit: cover;
+    border-radius: 4px;
+    display: block;
+}
 .tg-count { font-size: 14px; font-weight: bold; color: #333; }
 .tg-pill.selected .tg-count { color: #0078d7; }
 
@@ -821,11 +1030,23 @@
 }
 
 .picker-emoji {
-    font-size: 32px;
+    font-size: 30px;
+    line-height: 1;
     cursor: pointer;
-    transition: transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.14s cubic-bezier(0.22, 1.4, 0.36, 1);
 }
-.picker-emoji:hover { transform: scale(1.2); }
+.picker-emoji:hover { transform: scale(1.22); }
+.picker-custom-emoji {
+    width: 34px;
+    height: 34px;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+}
 
 /* 下箭头展开按钮 */
 .expand-arrow {
