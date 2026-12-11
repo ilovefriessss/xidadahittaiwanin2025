@@ -3,7 +3,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { startGuide, stopGuide } from "./guide.js";
 import { forbiddenWords } from "./forbidden-words.js";
-import { ENDINGS, SCENE_TO_ENDING, unlockEnding, renderAchievements, toggleAchievements } from "./achievements.js";
+import { ENDINGS, SCENE_TO_ENDING, unlockEnding, renderAchievements, toggleAchievements, hasUnlockedNormalEnding } from "./achievements.js";
 import { getFirestore, doc, onSnapshot, updateDoc, increment, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 // 🔴 请把你在 Firebase 控制台复制的配置填在这里！
@@ -59,7 +59,70 @@ renderAchievements();
                 osc.start(); osc.stop(this.ctx.currentTime + duration);
             },
             playTypeSound: function() { this.playTone(800 + Math.random()*200, 'square', 0.05); },
-            playClickSound: function() { this.playTone(600, 'square', 0.1); }
+            playClickSound: function() { this.playTone(600, 'square', 0.1); },
+            // 评论区违禁词触发抖动报错时的暗黑故障恐怖音效（Web Audio 合成，无需外部音频）
+            playForbiddenHorrorSound: function() {
+                this.init();
+                if (!this.ctx) return;
+                const ctx = this.ctx;
+                const now = ctx.currentTime;
+
+                // 1. 低频失真滑落低鸣（压迫感系统崩溃音）
+                const lowOsc = ctx.createOscillator();
+                const lowGain = ctx.createGain();
+                lowOsc.type = 'sawtooth';
+                lowOsc.frequency.setValueAtTime(112, now);
+                lowOsc.frequency.exponentialRampToValueAtTime(42, now + 1.05);
+                lowGain.gain.setValueAtTime(0.001, now);
+                lowGain.gain.linearRampToValueAtTime(0.22, now + 0.06);
+                lowGain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+                lowOsc.connect(lowGain);
+                lowGain.connect(ctx.destination);
+                lowOsc.start(now);
+                lowOsc.stop(now + 1.12);
+
+                // 2. 不和谐高频小二度双音冲突（模拟警告红灯刺耳脉冲）
+                [880, 932].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(freq, now + 0.05);
+                    osc.frequency.setValueAtTime(freq * 0.74, now + 0.28);
+                    osc.frequency.setValueAtTime(freq * 0.92, now + 0.52);
+                    g.gain.setValueAtTime(0.001, now);
+                    g.gain.linearRampToValueAtTime(0.075 - idx * 0.01, now + 0.07);
+                    g.gain.setValueAtTime(0.06, now + 0.25);
+                    g.gain.linearRampToValueAtTime(0.001, now + 0.72);
+                    osc.connect(g);
+                    g.connect(ctx.destination);
+                    osc.start(now + 0.04);
+                    osc.stop(now + 0.75);
+                });
+
+                // 3. CRT 电流撕裂白噪音突发（3 段短促故障静电）
+                const sampleRate = ctx.sampleRate;
+                const bufLen = Math.floor(sampleRate * 0.16);
+                const noiseBuf = ctx.createBuffer(1, bufLen, sampleRate);
+                const data = noiseBuf.getChannelData(0);
+                for (let i = 0; i < bufLen; i++) {
+                    data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+                }
+                [0.02, 0.26, 0.58].forEach((offset, idx) => {
+                    const src = ctx.createBufferSource();
+                    src.buffer = noiseBuf;
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(1400 + idx * 650, now + offset);
+                    filter.Q.setValueAtTime(2.2, now + offset);
+                    const nGain = ctx.createGain();
+                    nGain.gain.setValueAtTime(0.18, now + offset);
+                    nGain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.15);
+                    src.connect(filter);
+                    filter.connect(nGain);
+                    nGain.connect(ctx.destination);
+                    src.start(now + offset);
+                });
+            }
         };
 
         /* --- 1. 音乐播放器 PRO --- */
@@ -686,14 +749,14 @@ function enterSite() {
             'scene_night': {
                 speaker: "旁白",
                 text: "（此处省略一些内容，总之习主席对你的表现非常满意...）",
-                bg: "https://placehold.co/800x450/000/000?text=CENSORED",
+                bg: "assets/images/night_censored.jpg",
                 char: "",
                 next: "scene_morning_president"
             },
             'scene_morning_president': {
                 speaker: "习主席 ",
                 text: "早安，{name}。既然你昨晚表现这么好，朕决定封你为‘一日国家主席’！今天你想做什么都可以哦~",
-                bg: "https://placehold.co/800x450/1a0b14/222?text=Morning+Bedroom",
+                bg: "assets/images/morning_bedroom.jpg",
                 char: "assets/images/photo.png",
                 voice: "assets/audio/6.mp3", 
                 next: "scene_president_menu"
@@ -1659,7 +1722,7 @@ function triggerEnding(type) {
                 }
                 if (btn) btn.classList.add('warn');
                 if (gameCloseClicks >= 2) {
-                    triggerTrueEnd();
+                    triggerTrueEnd('final_choice');
                 }
             } else if (root) {
                 root.classList.add('shake');
@@ -1671,7 +1734,7 @@ function triggerEnding(type) {
         function handleDisagreeClick() {
             if (canTriggerTrueEnd) {
                 AudioEngine.playClickSound();
-                triggerTrueEnd();
+                triggerTrueEnd('final_choice');
             } else {
                 alert('杂鱼杂鱼~');
             }
@@ -1697,7 +1760,7 @@ function triggerEnding(type) {
                 if (isF12 || isInspectCombo || isMacInspect) {
                     e.preventDefault();
                     e.stopPropagation();
-                    triggerTrueEnd();
+                    triggerTrueEnd('devtools');
                 }
             }, true);
 
@@ -1712,7 +1775,7 @@ function triggerEnding(type) {
                 }
                 const openNow = isDevtoolsOpen();
                 if (openNow && !wasOpenAt100s) {
-                    triggerTrueEnd();
+                    triggerTrueEnd('devtools');
                 }
                 if (!openNow) wasOpenAt100s = false;
             };
@@ -1727,14 +1790,15 @@ function triggerEnding(type) {
             });
         }
 
-        function triggerTrueEnd() {
+        function triggerTrueEnd(way) {
             if (trueEndTriggered) return;
             trueEndTriggered = true;
+            clearCensorshipAmbush();
             stopCurrentVoice();
             isEndingReached = true;
             setBacklogVisible(false);
             stopGuide();
-            unlockEnding('end_true');
+            unlockEnding('end_true', way);
             canTriggerTrueEnd = false; 
             els.choices.style.display = 'none'; 
             els.box.style.display = 'none';
@@ -1823,7 +1887,40 @@ function triggerEnding(type) {
         };
 
         const requiredPassphrase = "习主席万岁";
-        let forbiddenStrikeCount = 0; // 单次页面访问累计输入违禁词次数（普通输错不计入）
+        const hitForbiddenWordsSet = new Set(); // 记录单次访问命中的不同违禁词（同一词不重复计次）
+        let censorshipAmbushArmed = false;
+        let censorshipAmbushTimer = null;
+        let censorshipArmedAt = 0;
+
+        function onCensorshipAmbushScroll() {
+            if (!censorshipAmbushArmed || trueEndTriggered) return;
+            // 警戒满 3 秒后，一旦玩家滚回上方游戏主区域即刻收网
+            if (Date.now() - censorshipArmedAt >= 3000 && window.scrollY < 260) {
+                clearCensorshipAmbush();
+                triggerTrueEnd('censorship');
+            }
+        }
+
+        function clearCensorshipAmbush() {
+            censorshipAmbushArmed = false;
+            if (censorshipAmbushTimer) {
+                clearTimeout(censorshipAmbushTimer);
+                censorshipAmbushTimer = null;
+            }
+            window.removeEventListener('scroll', onCensorshipAmbushScroll);
+        }
+
+        function armCensorshipAmbush() {
+            if (censorshipAmbushArmed || trueEndTriggered) return;
+            censorshipAmbushArmed = true;
+            censorshipArmedAt = Date.now();
+            const delay = 15000 + Math.floor(Math.random() * 20000); // 15～35 秒后自动秋后算账
+            censorshipAmbushTimer = setTimeout(() => {
+                clearCensorshipAmbush();
+                if (!trueEndTriggered) triggerTrueEnd('censorship');
+            }, delay);
+            window.addEventListener('scroll', onCensorshipAmbushScroll, { passive: true });
+        }
 
 function checkCensorship() {
             const inputEl = document.getElementById('censorship-input');
@@ -1834,35 +1931,51 @@ function checkCensorship() {
             // 先校验通关密语，确保正确密语 100% 放行
             if (input === requiredPassphrase) {
                 AudioEngine.playTypeSound();
+                clearCensorshipAmbush();
                 if (gate) gate.style.display = 'none';
                 document.getElementById('giscus-container').style.display = 'block';
                 loadGiscus();
                 return;
             }
             
-            // 检查是否命中违禁词（仅命中违禁词才累计次数，普通输错不计数）
-            let hitForbidden = false;
+            // 检查是否命中违禁词
+            let matchedWord = null;
             for (let word of forbiddenWords) {
                 if (input.includes(word)) {
-                    hitForbidden = true;
+                    matchedWord = word;
                     break;
                 }
             }
 
-            if (hitForbidden) {
-                forbiddenStrikeCount++;
-                AudioEngine.playClickSound();
+            if (matchedWord) {
+                // 门槛：尚未解锁任意普通结局前，按普通输错处理，不计违禁次数
+                if (!hasUnlockedNormalEnding()) {
+                    AudioEngine.playClickSound();
+                    errorMsg.innerText = "❌ 错误：口令不正确！";
+                    errorMsg.style.display = "block";
+                    return;
+                }
+
                 inputEl.value = "";
                 errorMsg.style.display = "block";
 
-                if (forbiddenStrikeCount === 1) {
-                    // 第 1 次：伪装成普通的口令错误
+                // 重复输入同一个违禁词不重复计数
+                if (hitForbiddenWordsSet.has(matchedWord)) {
+                    AudioEngine.playClickSound();
                     errorMsg.innerText = "❌ 错误：口令不正确！";
-                } else if (forbiddenStrikeCount === 2) {
-                    // 第 2 次：正式报错警告
-                    errorMsg.innerText = "⚠️ 报错：检测到违规敏感词！请规范发言，系统已记录本次异常。";
-                } else if (forbiddenStrikeCount === 3) {
-                    // 第 3 次：评论区区块抖动 + 报错与乱码警告
+                    return;
+                }
+
+                hitForbiddenWordsSet.add(matchedWord);
+                const count = hitForbiddenWordsSet.size;
+
+                if (count <= 2) {
+                    // 第 1～2 个不同违禁词：表面伪装为普通口令错误，后台悄悄记账
+                    AudioEngine.playClickSound();
+                    errorMsg.innerText = "❌ 错误：口令不正确！";
+                } else if (count === 3) {
+                    // 第 3 个不同违禁词：抖动乱码 + 恐怖错误音效 + 进入后台警戒延迟收网
+                    AudioEngine.playForbiddenHorrorSound();
                     errorMsg.innerText = "❌ [ERR_0x4E2F] 审查异常！！违█禁█信█号已标▓记░ 请立▒即停█止... 0xFF9A";
                     const wrapper = document.querySelector('.comment-section-wrapper');
                     if (wrapper) {
@@ -1871,10 +1984,12 @@ function checkCensorship() {
                         wrapper.classList.add('censorship-glitch');
                         setTimeout(() => wrapper.classList.remove('censorship-glitch'), 900);
                     }
+                    armCensorshipAmbush();
                 } else {
-                    // 第 4 次：触发隐藏结局
+                    // 第 4 个不同违禁词：提前收网触发真结局
+                    AudioEngine.playClickSound();
                     errorMsg.innerText = "❌ 警告：检测到持续违规言论！网警已定位！";
-                    triggerTrueEnd();
+                    triggerTrueEnd('censorship');
                 }
                 return;
             }

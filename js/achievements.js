@@ -2,6 +2,14 @@
 // 数据只保存在玩家本机浏览器（localStorage），无需联网。
 
 const STORAGE_KEY = 'xi_endings_unlocked';
+const TRUE_WAYS_KEY = 'xi_true_end_ways';
+// 隐藏结局的 3 种触发入口顺序（用于面板展示 [1][2][3]；关闭窗口与不同意举手合并为 final_choice）
+export const TRUE_END_WAYS = ['final_choice', 'censorship', 'devtools'];
+
+function normalizeTrueWay(way) {
+    if (way === 'close' || way === 'disagree') return 'final_choice';
+    return way;
+}
 
 // 全部结局清单。hidden:true 的结局解锁前不显示名称和描述。
 // 想改名字、描述、图标，直接改这里即可。
@@ -34,7 +42,20 @@ function save(set) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...set])); } catch (e) {}
 }
 
+function loadTrueWays() {
+    try {
+        const arr = JSON.parse(localStorage.getItem(TRUE_WAYS_KEY) || '[]');
+        if (!Array.isArray(arr)) return new Set();
+        return new Set(arr.map(normalizeTrueWay).filter(w => TRUE_END_WAYS.includes(w)));
+    } catch (e) { return new Set(); }
+}
+
+function saveTrueWays(set) {
+    try { localStorage.setItem(TRUE_WAYS_KEY, JSON.stringify([...set])); } catch (e) {}
+}
+
 let unlocked = load();
+let unlockedTrueWays = loadTrueWays();
 
 function showToast(ending) {
     const toast = document.getElementById('ach-toast');
@@ -45,15 +66,35 @@ function showToast(ending) {
     showToast._t = setTimeout(() => toast.classList.remove('show'), 3500);
 }
 
-// 解锁一个结局（重复调用不会重复提示）
-export function unlockEnding(id) {
+// 是否已解锁过至少一个普通结局（非隐藏结局）
+export function hasUnlockedNormalEnding() {
+    return [...unlocked].some(id => id !== 'end_true');
+}
+
+// 解锁一个结局（重复调用不会重复提示；隐藏结局支持记录多入口编号）
+export function unlockEnding(id, trueEndWay) {
     const ending = ENDINGS.find(e => e.id === id);
-    if (!ending || unlocked.has(id)) return;
-    unlocked.add(id);
-    save(unlocked);
-    renderAchievements();
-    // 真结局会立刻跳转网页，不弹提示；其余结局延迟一点显示
-    if (!ending.hidden) setTimeout(() => showToast(ending), 600);
+    if (!ending) return;
+
+    const normWay = normalizeTrueWay(trueEndWay);
+    let waysChanged = false;
+    if (id === 'end_true' && normWay && TRUE_END_WAYS.includes(normWay) && !unlockedTrueWays.has(normWay)) {
+        unlockedTrueWays.add(normWay);
+        saveTrueWays(unlockedTrueWays);
+        waysChanged = true;
+    }
+
+    const isNewEnding = !unlocked.has(id);
+    if (isNewEnding) {
+        unlocked.add(id);
+        save(unlocked);
+    }
+
+    if (isNewEnding || waysChanged) {
+        renderAchievements();
+    }
+    // 真结局会立刻跳转网页，不弹提示；其余结局首次解锁时延迟一点显示
+    if (isNewEnding && !ending.hidden) setTimeout(() => showToast(ending), 600);
 }
 
 export function renderAchievements() {
@@ -75,11 +116,16 @@ export function renderAchievements() {
         const name = on ? e.title : (secret ? '隐藏结局' : '???');
         const desc = on ? e.desc : (secret ? '？？？？？？' : '尚未解锁，继续探索不同的选择吧');
         const icon = on ? e.icon : (secret ? '❓' : '🔒');
+        // 首次打出隐藏结局后，显示各触发方式的编号完成进度 [1][2][3]
+        const waysHtml = (e.id === 'end_true' && on)
+            ? `<div class="ach-ways">${TRUE_END_WAYS.map((w, idx) => `<span class="ach-way-tag ${unlockedTrueWays.has(w) ? 'got' : 'pending'}">[${idx + 1}]</span>`).join('')}</div>`
+            : '';
         return `<div class="ach-item ${on ? 'on' : 'off'} ${e.hidden ? 'secret' : ''}">
             <div class="ach-icon">${icon}</div>
             <div class="ach-info">
                 <div class="ach-name">${name}</div>
                 <div class="ach-desc">${desc}</div>
+                ${waysHtml}
             </div>
             <div class="ach-kind">${secret ? '隐藏' : e.kind}</div>
         </div>`;

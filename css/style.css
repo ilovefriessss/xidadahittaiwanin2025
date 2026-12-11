@@ -891,6 +891,19 @@
 .ach-name { font-size: 16px; color: #fff; }
 .ach-item.on .ach-name { color: var(--cyan); }
 .ach-desc { font-size: 12px; color: var(--light-pink); margin-top: 2px; }
+.ach-ways { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+.ach-way-tag {
+    font-family: 'VT323', monospace !important;
+    font-size: 13px; line-height: 1; padding: 2px 5px; border: 1px solid;
+    letter-spacing: 0.5px;
+}
+.ach-way-tag.got {
+    color: var(--cyan); border-color: var(--cyan);
+    background: rgba(0, 243, 255, 0.14); text-shadow: 0 0 6px rgba(0, 243, 255, 0.55);
+}
+.ach-way-tag.pending {
+    color: #7a7284; border-color: #463e52; background: rgba(255, 255, 255, 0.03);
+}
 .ach-kind { font-size: 11px; padding: 2px 6px; border: 1px solid var(--neon-pink); color: var(--neon-pink); white-space: nowrap; }
 
 #ach-toast {
@@ -1027,61 +1040,115 @@
 .game-close-btn.warn { background: #ff0000; color: #fff; }
 
 /* =========================================
-   隐藏剧情引导：虚拟昏暗房间 + 显示屏（3s 启动，3s 渐进过渡至 6s 到位）
-   电脑与平板 (>=768px) 为显示器 + 桌面；手机 (<768px) 为手机机身
+   隐藏剧情引导：虚拟昏暗房间 + 拟真显示屏（Win95 硬件质感 + Vaporwave 氛围光）
+   时间轴：3s 等待 -> 3s 渐进进入（第 6s 到位）-> 维持 4s -> 2s 平滑退回正常
    ========================================= */
 #dive-overlay {
     position: fixed; inset: 0; z-index: 9990; pointer-events: none;
-    opacity: 0; transition: opacity 3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    opacity: 0;
+    transition: opacity 2s ease-in-out;
     overflow: hidden;
 }
-#dive-overlay.show { opacity: 1; }
+#dive-overlay.show {
+    opacity: 1;
+    transition: opacity 3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
 
-/* 昏暗房间的柔和环境光，位于最外圈 */
+/* 昏暗房间的深邃暗角与蒸汽波霓虹环境漫反射（Pink / Cyan / Purple） */
 .dive-ambient {
     position: absolute; inset: 0; z-index: 2;
     background:
-        radial-gradient(ellipse at 50% 44%, rgba(0, 243, 255, 0) 36%, rgba(16, 4, 28, 0.45) 72%, rgba(2, 0, 6, 0.88) 100%),
-        radial-gradient(circle at 14% 18%, rgba(255, 0, 124, 0.08), transparent 40%),
-        radial-gradient(circle at 86% 22%, rgba(0, 243, 255, 0.07), transparent 42%);
+        radial-gradient(ellipse at 50% 44%, rgba(0, 237, 255, 0) 34%, rgba(16, 4, 28, 0.48) 68%, rgba(2, 0, 7, 0.94) 100%),
+        radial-gradient(circle at 12% 18%, rgba(255, 59, 174, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 20%, rgba(0, 237, 255, 0.12), transparent 44%),
+        radial-gradient(circle at 50% 92%, rgba(181, 149, 255, 0.10), transparent 50%);
 }
 
 .dive-device { position: absolute; inset: 0; z-index: 1; }
 .dive-mobile { display: none; }
 
-/* ---- 电脑 & 平板端：虚拟显示器 + 支架 + 电脑桌 ---- */
+/* 房间远处极淡的蒸汽波透视地平线网格，烘托深夜虚拟空间感 */
+.dive-room-grid {
+    position: absolute; left: -10vw; right: -10vw; bottom: 8vh; height: 42vh; z-index: 0;
+    background-image:
+        linear-gradient(to right, rgba(181, 149, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 237, 255, 0.08) 1px, transparent 1px);
+    background-size: 48px 34px;
+    transform: perspective(420px) rotateX(62deg);
+    transform-origin: 50% 100%;
+    mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 10%, transparent 95%);
+    -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 10%, transparent 95%);
+    opacity: 0.7;
+}
+
+/* ---- 电脑 & 平板端：Win95 CRT 显示器 + 3D Bevel 机壳 + 电脑桌 ---- */
 .dive-screen-window {
     position: absolute;
     left: 11vw; right: 11vw;
     top: 6vh; bottom: 18vh;
-    border-radius: 14px;
-    /* 用超大阴影挖空屏幕窗口，四周变为昏暗房间背景 */
+    border-radius: 10px;
+    /* Win95 硬边机械倒角层 + 暗紫磨砂机壳 + 超大遮罩挖空房间 */
     box-shadow:
-        0 0 0 14px #181320,
-        0 0 0 17px #2d223c,
-        0 0 0 21px #0d0914,
-        0 18px 60px 18px rgba(0, 0, 0, 0.92),
-        0 0 0 9999px rgba(6, 3, 12, 0.94);
+        inset 0 0 0 2px rgba(255, 255, 255, 0.10),
+        0 0 0 4px #110c1a,
+        0 0 0 15px #221c2e,
+        0 0 0 17px #3e3452,
+        0 0 0 20px #0d0914,
+        0 24px 70px 22px rgba(0, 0, 0, 0.94),
+        0 0 42px 8px rgba(0, 237, 255, 0.12),
+        0 0 0 9999px rgba(5, 2, 11, 0.95);
     transform: scale(1.24);
+    transition: transform 2s ease-in-out;
+}
+#dive-overlay.show .dive-screen-window {
+    transform: scale(1);
     transition: transform 3s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
-#dive-overlay.show .dive-screen-window { transform: scale(1); }
 
-/* 显示器下巴与电源灯 */
+/* 显示器顶部散热槽 */
+.dive-vents {
+    position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px;
+}
+.dive-vents span {
+    width: 24px; height: 4px; border-radius: 1px;
+    background: #0a0710;
+    box-shadow: inset 1px 1px 0 #000, 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* 显示器下巴：Win95 硬边立体凹槽 + 电源键与呼吸 LED */
 .dive-bezel-chin {
-    position: absolute; left: -14px; right: -14px; bottom: -38px; height: 28px;
-    background: linear-gradient(180deg, #1d1728 0%, #120d1a 100%);
-    border-bottom: 2px solid #2d223c;
-    border-radius: 0 0 12px 12px;
-    display: flex; align-items: center; justify-content: center;
+    position: absolute; left: -17px; right: -17px; bottom: -46px; height: 34px;
+    padding: 0 16px;
+    background: linear-gradient(180deg, #272036 0%, #171222 100%);
+    border-top: 2px solid #3f3554;
+    border-bottom: 2px solid #09060e;
+    border-left: 2px solid #362d48;
+    border-right: 2px solid #09060e;
+    border-radius: 0 0 8px 8px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78);
 }
 .dive-brand {
-    font-family: 'VT323', monospace !important;
-    font-size: 13px; letter-spacing: 3px; color: rgba(255, 183, 213, 0.45);
+    font-family: 'Tahoma', 'VT323', monospace !important;
+    font-weight: bold; font-size: 12px; letter-spacing: 2px;
+    color: rgba(255, 175, 239, 0.62);
+    text-shadow: 1px 1px 0 #000;
+}
+.dive-chin-right { display: flex; align-items: center; gap: 10px; }
+.dive-pwr-btn {
+    font-family: 'Tahoma', monospace !important;
+    font-size: 9px; line-height: 1; padding: 3px 6px;
+    color: #c9c0d8; background: #2c243c;
+    /* Win95 3D 立体按键倒角 */
+    box-shadow:
+        inset -1px -1px 0 #0a0710,
+        inset 1px 1px 0 #55486e,
+        inset -2px -2px 0 #181224;
 }
 .dive-led {
-    position: absolute; right: 18px; width: 7px; height: 7px; border-radius: 50%;
-    background: #00f3ff; box-shadow: 0 0 8px #00f3ff;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #00edff; box-shadow: 0 0 8px #00edff, 0 0 14px rgba(0, 237, 255, 0.6);
     animation: diveLedPulse 2.4s ease-in-out infinite;
 }
 @keyframes diveLedPulse {
@@ -1089,37 +1156,51 @@
     50%      { opacity: 0.35; }
 }
 
-/* 显示器支架与底座 */
+/* 显示器支架与底座（带 Win95 硬边棱线与青色微光边缘） */
 .dive-stand-neck {
-    position: absolute; left: 50%; bottom: 6vh; width: 88px; height: 10vh;
+    position: absolute; left: 50%; bottom: 6vh; width: 92px; height: 10vh;
     transform: translateX(-50%); z-index: 3;
-    background: linear-gradient(90deg, #0f0b16, #241b31 45%, #120d1b);
-    border-left: 1px solid #2e223d; border-right: 1px solid #2e223d;
+    background: linear-gradient(90deg, #100c18, #282038 45%, #120d1c);
+    border-left: 1px solid #44385a; border-right: 1px solid #09060e;
 }
 .dive-stand-base {
-    position: absolute; left: 50%; bottom: 4.5vh; width: 260px; height: 18px;
+    position: absolute; left: 50%; bottom: 4.5vh; width: 270px; height: 20px;
     transform: translateX(-50%); z-index: 4; border-radius: 50% / 100% 100% 25% 25%;
-    background: linear-gradient(180deg, #271e36 0%, #100b18 100%);
-    border-top: 1px solid rgba(0, 243, 255, 0.22);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.85);
-}
-/* 电脑桌台面与屏幕投射反光 */
-.dive-desk {
-    position: absolute; left: 0; right: 0; bottom: 0; height: 9vh; z-index: 2;
-    background:
-        radial-gradient(ellipse at 50% 0%, rgba(0, 243, 255, 0.14) 0%, rgba(255, 0, 124, 0.08) 38%, rgba(8, 4, 14, 0.96) 76%),
-        linear-gradient(180deg, #161020 0%, #07040c 100%);
-    border-top: 1px solid rgba(255, 183, 213, 0.16);
+    background: linear-gradient(180deg, #2d2440 0%, #110c19 100%);
+    border-top: 1px solid rgba(0, 237, 255, 0.32);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.88);
 }
 
-/* 玻璃反光与微弱内阴影 */
+/* 电脑桌台面、屏幕投射霓虹反光与微弱键盘剪影 */
+.dive-desk {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 9.5vh; z-index: 2;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(0, 237, 255, 0.16) 0%, rgba(255, 59, 174, 0.10) 38%, rgba(8, 4, 15, 0.97) 78%),
+        linear-gradient(180deg, #1a1326 0%, #06030b 100%);
+    border-top: 1px solid rgba(255, 175, 239, 0.22);
+}
+.dive-desk-kbd {
+    position: absolute; left: 50%; bottom: 0.8vh; width: min(360px, 34vw); height: 2.2vh;
+    transform: translateX(-50%) perspective(220px) rotateX(38deg);
+    background: repeating-linear-gradient(90deg, #231b32 0 10px, #120d1c 10px 13px);
+    border: 1px solid rgba(181, 149, 255, 0.24);
+    box-shadow: 0 0 16px rgba(0, 237, 255, 0.12);
+    opacity: 0.72;
+}
+
+/* 玻璃反光、CRT 扫描线与内发光层次 */
 .dive-screen-glare {
     position: absolute; inset: 0; border-radius: inherit;
-    background: linear-gradient(128deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 36%, rgba(0, 243, 255, 0.03) 100%);
-    box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(0, 243, 255, 0.12);
+    background:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px),
+        linear-gradient(128deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 34%, rgba(255, 59, 174, 0.03) 72%, rgba(0, 237, 255, 0.05) 100%);
+    box-shadow:
+        inset 0 0 46px rgba(0, 0, 0, 0.52),
+        inset 0 0 14px rgba(0, 237, 255, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
-/* ---- 手机端 (<768px)：虚拟手机机身 + 昏暗环境 ---- */
+/* ---- 手机端 (<768px)：虚拟手机机身 + 磨砂霓虹玻璃边 + 昏暗环境 ---- */
 @media (max-width: 767px) {
     .dive-desktop { display: none; }
     .dive-mobile { display: block; }
@@ -1129,32 +1210,37 @@
         top: 5vh; bottom: 5vh;
         border-radius: 30px;
         box-shadow:
-            0 0 0 10px #14101c,
-            0 0 0 12px #322645,
+            inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+            0 0 0 10px #151020,
+            0 0 0 12px #3b2d52,
             0 0 0 15px #09060e,
-            0 0 45px 10px rgba(0, 243, 255, 0.10),
+            0 0 48px 12px rgba(0, 237, 255, 0.15),
+            0 0 28px 6px rgba(255, 59, 174, 0.10),
             0 0 0 9999px rgba(4, 2, 9, 0.95);
         transform: scale(1.18);
+        transition: transform 2s ease-in-out;
+    }
+    #dive-overlay.show .dive-phone-window {
+        transform: scale(1);
         transition: transform 3s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
-    #dive-overlay.show .dive-phone-window { transform: scale(1); }
     .dive-phone-notch {
         position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
-        width: 84px; height: 18px; border-radius: 10px;
-        background: #09060e; border: 1px solid #261c36;
+        width: 86px; height: 18px; border-radius: 10px;
+        background: rgba(9, 6, 14, 0.92); border: 1px solid #34274a;
         display: flex; align-items: center; justify-content: center; gap: 8px;
     }
-    .dive-phone-speaker { width: 34px; height: 4px; border-radius: 2px; background: #261c36; }
-    .dive-phone-cam { width: 7px; height: 7px; border-radius: 50%; background: #142238; box-shadow: inset 0 0 2px #00f3ff; }
+    .dive-phone-speaker { width: 34px; height: 4px; border-radius: 2px; background: #2d2240; }
+    .dive-phone-cam { width: 7px; height: 7px; border-radius: 50%; background: #142238; box-shadow: inset 0 0 2px #00edff; }
     .dive-phone-btn-l1, .dive-phone-btn-l2, .dive-phone-btn-r {
-        position: absolute; width: 4px; background: #2d223f; border-radius: 2px;
+        position: absolute; width: 4px; background: #3b2d52; border-radius: 2px;
     }
     .dive-phone-btn-l1 { left: -17px; top: 18%; height: 34px; }
     .dive-phone-btn-l2 { left: -17px; top: 27%; height: 34px; }
     .dive-phone-btn-r  { right: -17px; top: 22%; height: 48px; }
     .dive-phone-homebar {
         position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-        width: 96px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.32);
+        width: 96px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.36);
     }
 }
 
@@ -1162,6 +1248,7 @@
 .dive-ring {
     position: absolute; left: 0; top: 0; width: 120px; height: 120px; border-radius: 50%;
     z-index: 6; border: 2px solid var(--cyan); opacity: 0;
+    box-shadow: 0 0 14px rgba(0, 237, 255, 0.45);
     animation: diveTap 2.2s ease-out infinite;
 }
 @keyframes diveTap {
@@ -1170,12 +1257,15 @@
     100%    { opacity: 0; scale: 1.45; }
 }
 
-/* 网页本体平滑缩入虚拟屏幕内 */
+/* 网页本体平滑缩入虚拟屏幕内（退出时 2s 平滑还原） */
 #main-container {
-    transition: transform 3s cubic-bezier(0.25, 0.8, 0.25, 1), filter 3s ease;
+    transition: transform 2s ease-in-out, filter 2s ease-in-out;
     transform-origin: 50% 44%;
 }
-body.dive-on #main-container { transform: scale(0.75); }
+body.dive-on #main-container {
+    transform: scale(0.75);
+    transition: transform 3s cubic-bezier(0.25, 0.8, 0.25, 1), filter 3s ease;
+}
 @media (max-width: 767px) {
     body.dive-on #main-container { transform: scale(0.84); }
 }
