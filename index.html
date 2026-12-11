@@ -10,15 +10,47 @@
 
     <!-- 音乐播放器 UI -->
     <div id="music-player-ui" style="display:none;">
-        <div class="player-controls">
-            <span class="player-btn" onclick="toggleMusic()" id="btn-play-pause" title="播放/暂停">▶</span>
-            <span class="player-btn" onclick="playNextTrack(true)" title="下一首">⏭</span>
-            <span class="player-btn" onclick="togglePlayMode()" id="btn-mode" style="font-size:15px; font-weight:bold;" title="切换模式（按序/单曲/随机）">[序]</span>
-            <span class="player-btn" id="btn-landscape" onclick="toggleLandscapeMode()" style="font-size:18px;" title="切换横屏模式">📱</span>
-            <span class="player-btn" id="btn-achievements" onclick="toggleAchievements()" title="结局成就">🏆<i id="ach-badge" class="ach-badge">0/0</i></span>
+        <div class="player-cover-wrap" id="player-cover-wrap" onclick="toggleMusic()" title="点击播放/暂停">
+            <img id="player-cover-img" src="" alt="Album Cover" style="display:none;">
+            <div id="player-cover-fallback" class="player-cover-fallback" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="1.8" opacity="0.7"/>
+                    <circle cx="24" cy="24" r="14" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"/>
+                    <circle cx="24" cy="24" r="7" fill="var(--neon-pink)" opacity="0.85"/>
+                    <circle cx="24" cy="24" r="2.5" fill="#0a000f"/>
+                </svg>
+            </div>
         </div>
-        <div class="track-info">
-            <div id="scrolling-track-name">Xi-Wave Radio: Initializing...</div>
+        <div class="player-main">
+            <div class="track-info">
+                <div id="scrolling-track-name">Xi-Wave Radio: Initializing...</div>
+            </div>
+            <div class="player-controls">
+                <button type="button" class="player-btn" onclick="toggleMusic()" id="btn-play-pause" title="播放/暂停" aria-label="播放或暂停">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.14v14l11-7-11-7z"/></svg>
+                </button>
+                <button type="button" class="player-btn" onclick="playNextTrack(true)" title="下一首" aria-label="下一首">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 18l8.5-6L6 6v12zm10-12v12h2V6h-2z"/></svg>
+                </button>
+                <button type="button" class="player-btn" onclick="togglePlayMode()" id="btn-mode" title="按序播放（点击切换）" aria-label="切换播放模式">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+                </button>
+                <span class="player-divider" aria-hidden="true"></span>
+                <button type="button" class="player-btn" id="btn-landscape" onclick="toggleLandscapeMode()" title="切换横屏模式" aria-label="切换横屏模式">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M16.48 2.52c3.27 1.55 5.61 4.72 5.97 8.48h1.5C23.44 4.84 18.29 0 12 0l-.66.03 3.81 3.81 1.33-1.32zm-6.25-.77c-.59-.59-1.54-.59-2.12 0L1.75 8.11c-.59.59-.59 1.54 0 2.12l12.02 12.02c.59.59 1.54.59 2.12 0l6.36-6.36c.59-.59.59-1.54 0-2.12L10.23 1.75zm4.6 19.44L2.81 9.17l6.36-6.36 12.02 12.02-6.36 6.36zm-7.31.29C4.25 19.94 1.91 16.76 1.55 13H.05C.56 19.16 5.71 24 12 24l.66-.03-3.81-3.81-1.33 1.32z"/></svg>
+                </button>
+                <button type="button" class="player-btn player-btn-ach" id="btn-achievements" onclick="toggleAchievements()" title="结局成就" aria-label="结局成就">
+                    <svg viewBox="0 0 24 24"><path fill="currentColor" d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
+                    <i id="ach-badge" class="ach-badge">0/0</i>
+                </button>
+            </div>
+            <div class="player-progress-row">
+                <span class="player-time" id="player-time-cur">0:00</span>
+                <div class="player-progress-bar" id="player-progress-bar" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                    <div class="player-progress-fill" id="player-progress-fill"></div>
+                </div>
+                <span class="player-time" id="player-time-dur">0:00</span>
+            </div>
         </div>
     </div>
 

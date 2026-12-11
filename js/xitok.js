@@ -43,6 +43,7 @@ export const REACTION_ITEMS = [
     { key: '😎', type: 'emoji', value: '😎' },
     { key: 'custom_right_gif', type: 'image', src: 'assets/images/right.gif', label: 'right' },
     { key: 'custom_emoji_2', type: 'image', src: 'assets/images/custom_emoji_2.jpg', label: 'custom' },
+    { key: '🫡', type: 'emoji', value: '🫡' },
     { key: '😭', type: 'emoji', value: '😭' },
     { key: '😱', type: 'emoji', value: '😱' },
     { key: '😥', type: 'emoji', value: '😥' },
@@ -311,6 +312,7 @@ export function initXiTok() {
     if (!feedContainer) return;
 
     let currentQueue = [];
+    let lastVideoSrc = null;
 
     // 点击空白处收起所有表情面板
     document.addEventListener('click', (e) => {
@@ -411,8 +413,15 @@ export function initXiTok() {
     }, { threshold: 0.55 });
 
     function appendNextBatch() {
-        if (currentQueue.length === 0) currentQueue = shuffleArray(videoSourceList);
+        if (currentQueue.length === 0) {
+            currentQueue = shuffleArray(videoSourceList);
+            // 伪随机洗牌袋防首尾连播：新一轮首条不与上一轮最后一条重复
+            if (currentQueue.length > 1 && lastVideoSrc && currentQueue[0].src === lastVideoSrc) {
+                [currentQueue[0], currentQueue[currentQueue.length - 1]] = [currentQueue[currentQueue.length - 1], currentQueue[0]];
+            }
+        }
         const videoData = currentQueue.shift();
+        lastVideoSrc = videoData.src;
         const el = createVideoElement(videoData);
         feedContainer.appendChild(el);
         observer.observe(el);

@@ -41,24 +41,7 @@
             cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" style="font-size:24px"><text y="20">🚓</text></svg>'), auto;
         }
 
-        /* --- 音乐播放器 UI --- */
-        #music-player-ui {
-            position: fixed; top: 20px; right: 20px;
-            background: #000; border: 2px solid var(--neon-pink);
-            padding: 10px; z-index: 9995;
-            display: flex; flex-direction: column; align-items: flex-end;
-            box-shadow: 4px 4px 0 var(--deep-purple);
-            color: var(--cyan);
-            width: 260px;
-            user-select: none;
-        }
-        .player-controls { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; width: 100%; justify-content: center; }
-        .player-btn { cursor: pointer; font-size: 24px; user-select: none; transition: 0.1s; filter: drop-shadow(0 0 2px var(--cyan)); }
-        .player-btn:active { transform: scale(0.9); color: #fff; }
-        .track-info { 
-            font-size: 14px; width: 100%; overflow: hidden; white-space: nowrap; 
-            border-top: 1px dotted var(--neon-pink); padding-top: 4px; background: #111;
-        }
+        /* 音乐播放器样式统一定义在文件后半段 */
 
 /* --- 启动引导页 (保留原有的) --- */
         #start-screen-overlay {
@@ -154,37 +137,35 @@
         .container {
             max-width: 1000px; margin: 0 auto; padding: 20px;
             display: none; grid-template-columns: 280px 1fr; gap: 20px;
-            position: relative; z-index: 10;
+            position: relative;
         }
         /* --- 手机端适配增强（避免窄屏挤占与播放器遮挡游戏画面） --- */
         @media (max-width: 850px) {
             body {
-                padding-top: 72px; /* 给顶部固定音乐条留出空间，不遮挡游戏内容 */
+                padding-top: 86px; /* 给顶部固定音乐盒留出空间，不遮挡游戏内容 */
             }
             #music-player-ui {
                 top: 6px !important;
                 left: 8px !important;
                 right: 8px !important;
                 width: auto !important;
-                padding: 8px 12px !important;
-                flex-direction: row !important;
-                align-items: center !important;
+                padding: 8px 10px !important;
                 gap: 10px;
             }
-            #music-player-ui .player-controls {
-                width: auto;
-                margin-bottom: 0;
-                gap: 12px;
-                flex-shrink: 0;
+            .player-cover-wrap {
+                width: 44px !important;
+                height: 44px !important;
             }
-            #music-player-ui .player-btn { font-size: 20px; }
-            #music-player-ui .track-info {
-                border-top: none;
-                border-left: 1px dotted var(--neon-pink);
-                padding-top: 0;
-                padding-left: 8px;
-                flex: 1;
-                min-width: 0;
+            #music-player-ui .player-controls {
+                gap: 6px;
+            }
+            #music-player-ui .player-btn {
+                width: 26px;
+                height: 26px;
+            }
+            #music-player-ui .player-btn svg {
+                width: 15px;
+                height: 15px;
             }
             .container {
                 grid-template-columns: 1fr;
@@ -742,13 +723,14 @@
             */
             height: 800px; 
     
-            background: #000;
+            background: #0b0b12;
             overflow-y: scroll;
     
             /* 核心：强制捕捉 */
             scroll-snap-type: y mandatory; 
     
             position: relative;
+            z-index: 905; /* 脱离全局 900 扫描线覆盖，由内部视频区单独叠加低透明扫描线 */
             border: 2px solid #fff;
     
             /* 隐藏滚动条 */
@@ -794,129 +776,265 @@
         .tt-desc { font-size: 14px; margin: 0; opacity: 0.9; }
 
 /* =========================================
-   🎵 音乐播放器 UI - 内嵌流光版 (Inside Glow)
+   🎵 音乐播放器 UI - 复古迷你磁带/黑胶流光版
    ========================================= */
 
 #music-player-ui {
-    /* --- 1. 定位与布局 --- */
     position: fixed !important;
-    top: 20px;
-    right: 20px;
+    top: 16px;
+    right: 16px;
     z-index: 9995;
-    
-    width: 260px;
-    padding: 15px; /* 内容内边距 */
-    
+
+    width: 304px;
+    padding: 10px 12px;
+
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    
-    /* --- 2. 核心：裁剪溢出 --- */
-    overflow: hidden; /* 关键！把溢出的光切掉 */
-    border-radius: 10px; /* 整体圆角 */
-    
-    /* 初始状态背景（暂停时显示） */
-    background: #0a000f; 
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
-    
-    /* 字体颜色 */
+    flex-direction: row;
+    align-items: center;
+    gap: 11px;
+
+    overflow: hidden;
+    border-radius: 10px;
+    background: #0a000f;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(0, 243, 255, 0.25);
     color: var(--cyan);
     user-select: none;
 }
 
-/* --- 3. 旋转的光盘 (只在播放时出现) --- */
+/* 旋转霓虹流光边框（播放时激活） */
 #music-player-ui.playing-beat::before {
     content: '';
     position: absolute;
-    /* 居中定位 */
     top: 50%;
     left: 50%;
-    /* 放大到宽度的2倍，确保旋转时能覆盖四角 */
-    width: 200%; 
-    height: 200%; 
-    
-    /* 赛博配色流光 */
-    background: conic-gradient(
-        transparent, 
-        var(--neon-pink), 
-        transparent 30%
-    );
-    
-    /* 旋转动画：中心点旋转 */
-    transform: translate(-50%, -50%); 
-    animation: rotate-inside 4s linear infinite;
-    
-    z-index: -2; /* 放在最底层 */
+    width: 220%;
+    height: 220%;
+    background: conic-gradient(transparent, var(--neon-pink), var(--cyan) 18%, transparent 36%);
+    transform: translate(-50%, -50%);
+    animation: rotate-inside 4.5s linear infinite;
+    z-index: -2;
 }
 
-/* --- 4. 内部遮罩层 (用来挡住中间，形成边框效果) --- */
-/* 注意：这个必须一直存在，用来承载黑色背景 */
 #music-player-ui::after {
     content: '';
     position: absolute;
-    z-index: -1; /* 放在光盘上面，文字下面 */
-    
-    /* 核心：inset 决定边框粗细 */
-    /* 比如这里设为 3px，那么流光边框就是 3px 宽 */
-    inset: 3px; 
-    
-    background: #0a000f; /* 必须和网页背景一致或深色 */
-    border-radius: 8px; /* 比父元素稍微小一点 */
+    z-index: -1;
+    inset: 2px;
+    background: rgba(11, 2, 18, 0.96);
+    border-radius: 8px;
 }
 
-/* --- 5. 动画定义 --- */
 @keyframes rotate-inside {
     0% { transform: translate(-50%, -50%) rotate(0deg); }
     100% { transform: translate(-50%, -50%) rotate(360deg); }
 }
 
-/* --- 6. 播放时的微动效 (可选) --- */
 #music-player-ui.playing-beat {
-    /* 微微发光，增加氛围感，但不溢出 */
-    box-shadow: 0 0 15px rgba(0, 243, 255, 0.2); 
+    box-shadow: 0 6px 22px rgba(0, 243, 255, 0.22), 0 0 12px rgba(255, 0, 124, 0.18);
 }
 
-/* --- 7. 内部控件样式 (保持不变) --- */
-.player-controls { 
-    display: flex; 
-    gap: 15px; 
-    align-items: center; 
-    margin-bottom: 8px; 
-    width: 100%; 
+/* 左侧专辑封面 */
+.player-cover-wrap {
+    position: relative;
+    z-index: 10;
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    background: radial-gradient(circle at 30% 30%, #240836, #090012);
+    border: 1px solid rgba(0, 243, 255, 0.35);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+.player-cover-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.player-cover-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
     justify-content: center;
-    position: relative; /* 提升层级，防止被遮挡 */
-    z-index: 10;
+    color: var(--cyan);
+}
+.player-cover-fallback svg {
+    width: 38px;
+    height: 38px;
+}
+#music-player-ui.playing-beat .player-cover-fallback svg {
+    animation: spinVinyl 6s linear infinite;
+}
+@keyframes spinVinyl {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
-.player-btn { 
-    cursor: pointer; 
-    font-size: 24px; 
-    transition: 0.2s; 
-    text-shadow: 0 0 5px var(--cyan);
-}
-.player-btn:active { transform: scale(0.9); color: #fff; }
-
-.track-info { 
-    font-size: 14px; 
-    width: 100%; 
-    overflow: hidden; 
-    white-space: nowrap; 
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
-    padding-top: 4px; 
-    text-shadow: 0 0 2px var(--neon-pink);
-    position: relative; /* 提升层级 */
+/* 右侧信息 + 控件 + 进度条 */
+.player-main {
+    position: relative;
     z-index: 10;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.track-info {
+    font-size: 12px;
+    line-height: 1.25;
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    color: #f4e9ff;
+    text-shadow: 0 0 6px rgba(255, 0, 124, 0.45);
+    border-top: none;
+    padding-top: 0;
+}
+
+.player-controls {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 0;
+    width: 100%;
+    justify-content: flex-start;
+}
+
+.player-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(0, 243, 255, 0.22);
+    border-radius: 5px;
+    color: var(--cyan);
+    width: 28px;
+    height: 26px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    text-shadow: none;
+    filter: none;
+    font-size: 13px;
+}
+.player-btn svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+}
+.player-btn:hover {
+    background: rgba(0, 243, 255, 0.16);
+    border-color: var(--cyan);
+    color: #fff;
+}
+.player-btn:active {
+    transform: scale(0.92);
+    color: #fff;
+}
+.player-btn.mode-highlight {
+    color: var(--neon-pink);
+    border-color: rgba(255, 0, 124, 0.55);
+}
+.player-btn-ach {
+    width: auto;
+    padding: 0 6px;
+    gap: 4px;
+    margin-left: auto;
+}
+.player-btn-ach .ach-badge {
+    font-style: normal;
+    font-size: 11px;
+    font-weight: bold;
+    color: #fff;
+    position: static;
+    background: none;
+    padding: 0;
+    margin: 0;
+}
+.player-divider {
+    width: 1px;
+    height: 14px;
+    background: rgba(255, 255, 255, 0.18);
+    margin: 0 2px;
+}
+
+/* 可点击拖拽进度条 */
+.player-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+}
+.player-time {
+    font-size: 10px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    color: rgba(215, 245, 255, 0.72);
+    min-width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+}
+.player-progress-bar {
+    position: relative;
+    flex: 1;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    cursor: pointer;
+    touch-action: none;
+}
+.player-progress-bar::before {
+    /* 扩大触控点击热区 */
+    content: '';
+    position: absolute;
+    inset: -7px 0;
+}
+.player-progress-fill {
+    position: relative;
+    width: 0%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--neon-pink), var(--cyan));
+    box-shadow: 0 0 8px rgba(0, 243, 255, 0.55);
+    transition: width 0.08s linear;
+}
+.player-progress-fill::after {
+    content: '';
+    position: absolute;
+    right: -4px;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1.5px solid var(--cyan);
+    box-shadow: 0 0 6px var(--cyan);
+    transform: translateY(-50%);
 }
 
 /* =========================================
    📱 Xi-Tok 底部表情互动区 (Telegram 风格)
    ========================================= */
 
-/* 1. 调整布局：让视频和表情栏垂直排列 */
+/* 1. 调整布局：让视频和表情栏垂直排列（深色模式） */
 .tiktok-item {
     display: flex;
     flex-direction: column;
-    background: #000;
+    background: #0b0b12;
+}
+/* 视频区保留 CRT 灰条效果，透明度相比全局 0.20 降低 30%（0.14），且层级低于表情栏 */
+.tiktok-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.14) 50%, rgba(0,0,0,0.14));
+    background-size: 100% 4px;
+    pointer-events: none;
+    z-index: 8;
 }
 
 .tiktok-item video {
@@ -925,24 +1043,27 @@
     /* 这里的 height auto 很重要，防止视频被压扁 */
     height: auto; 
     object-fit: contain;
-    background: #000;
+    background: #0b0b12;
+    position: relative;
+    z-index: 1;
 }
 
-/* 2. 底部白色容器 */
+/* 2. 底部深色表情容器（位于扫描线之上，无灰条覆盖） */
 .reaction-wrapper {
     width: 100%;
     min-height: 80px; /* 给表情栏留足空间 */
-    background: #fff;
+    background: #14141e;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     padding: 10px 15px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     position: relative;
     z-index: 20;
-    box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.45);
 }
 
-/* 3. 已有表情展示行 (胶囊按钮) */
+/* 3. 已有表情展示行 (胶囊按钮 - 深色模式) */
 .active-reactions-row {
     display: flex;
     flex-wrap: wrap;
@@ -952,14 +1073,15 @@
 }
 
 .tg-pill {
-    background: #f0f2f5; /* 类似 TG 的浅灰底 */
+    background: #232433;
     border-radius: 20px;
     padding: 4px 10px;
     display: inline-flex;
     align-items: center;
     gap: 5px;
     cursor: pointer;
-    border: 1px solid transparent;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #e2e5f0;
     font-family: inherit;
     outline: none;
     transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
@@ -968,12 +1090,12 @@
 
 .tg-pill:active { transform: scale(0.92); }
 
-/* 选中状态：Telegram 风格蓝底与柔和光晕 */
+/* 选中状态：Telegram 深色模式蓝底与柔和光晕 */
 .tg-pill.selected {
-    background: #dff0ff;
+    background: rgba(51, 144, 236, 0.24);
     border-color: #3390ec;
-    color: #0078d7;
-    box-shadow: 0 1px 6px rgba(51, 144, 236, 0.28);
+    color: #7cc7ff;
+    box-shadow: 0 1px 8px rgba(51, 144, 236, 0.35);
 }
 
 .tg-pill.tg-pill-pop {
@@ -999,8 +1121,8 @@
     border-radius: 4px;
     display: block;
 }
-.tg-count { font-size: 14px; font-weight: bold; color: #333; }
-.tg-pill.selected .tg-count { color: #0078d7; }
+.tg-count { font-size: 14px; font-weight: bold; color: #d8dce8; }
+.tg-pill.selected .tg-count { color: #7cc7ff; }
 
 /* 4. 那个“紫色涂鸦”风格的触发按钮 */
 .add-reaction-btn {
@@ -1027,21 +1149,22 @@
 
 .add-reaction-btn:hover { transform: translateY(-50%) rotate(90deg); }
 
-/* 5. 弹出式表情选择面板 */
+/* 5. 弹出式表情选择面板（深色模式） */
 .emoji-picker-panel {
     position: absolute;
-    bottom: 100%; /* 弹在白条上方 */
+    bottom: 100%; /* 弹在表情栏上方 */
     left: 0;
     width: 100%;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
+    background: rgba(20, 20, 30, 0.96);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
     border-top-left-radius: 15px;
     border-top-right-radius: 15px;
     padding: 15px;
     display: none; /* 默认隐藏 */
     flex-wrap: wrap;
     gap: 15px;
-    box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.55);
     animation: slideUp 0.2s ease-out;
 }
 
@@ -1074,13 +1197,13 @@
 .expand-arrow {
     width: 32px;
     height: 32px;
-    background: #e4e6eb;
+    background: #2a2c3d;
     border-radius: 50%;
     display: flex;
     justify-content: center;
     align-items: center;
     cursor: pointer;
-    color: #666;
+    color: #c7ccde;
     font-size: 14px;
 }
 
