@@ -1,0 +1,9 @@
+            'sscene_ailunxigeer_array_31': {
+                speaker: "",
+                text: "那尊巨型光影终于把视线压了下来。",
+                bg: "assets/images/45454.png",
+                char: "",
+                next: "sscene_ailunxigeer_array_32"
+            },
+
+拉近

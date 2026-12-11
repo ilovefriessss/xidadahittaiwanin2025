@@ -401,7 +401,7 @@ function enterSite() {
 
         watermark.addEventListener('click', function() {
             stopGuide();
-            // 阿晶支线触发 (不甘选项) - 指令1: 修复水印点击事件
+            // 阿晶支线触发
             if (canTriggerAjingRoute) {
                 ajingClicks++;
                 AudioEngine.playClickSound();
@@ -710,7 +710,7 @@ function enterSite() {
             },
             'scene_school_hero': {
                 speaker: "习主席 ",
-                text: "（耳根微微发红，别过脸轻咳了一声）……算你还有点眼力见。刚才的事，我记在小本本上了。",
+                text: "（耳根微微发红，别过脸轻咳了一声）……你居然为了我，哼!多管闲事（脸颊微红）不过，谢谢你了。",
                 char: "assets/images/girl.png", 
                 bg: "assets/images/school.jpg",
                 voice: "assets/audio/4.mp3", 
@@ -718,7 +718,7 @@ function enterSite() {
             },
             'scene_school_run': {
                 speaker: "{name} ",
-                text: "（一把拽住习的手）快走！",
+                text: "（一把拽住习主席的手）快走！",
                 bg: "assets/images/frist02.png",
                 char: "", 
                 next: "scene_school_run_2"
@@ -755,7 +755,7 @@ function enterSite() {
             },
             'scene_morning_president': {
                 speaker: "习主席 ",
-                text: "早安，{name}。既然你昨晚表现这么好，朕决定封你为‘一日国家主席’！今天你想做什么都可以哦~",
+                text: "早安，{name}。既然你昨天表现这么好，朕决定封你为‘一日国家主席’！今天你想做什么都可以哦~",
                 bg: "assets/images/morning_bedroom.jpg",
                 char: "assets/images/photo.png",
                 voice: "assets/audio/6.mp3", 
@@ -804,15 +804,15 @@ function enterSite() {
                 next: "end_bad_cambodia"
             },
             'route_pres_security': {
-                speaker: "DickSick AI🤖",
-                text: "系统已上线。东三省居民电子脚镣已激活。dicksickAI连坐大数据系统接入中.......",
+                speaker: "DickSuck AI🤖",
+                text: "系统已上线。东三省居民电子脚镣已激活。dicksuckAI连坐大数据系统接入中.......",
                 char: "🤖", 
                 bg: "",
                 voice: "assets/audio/bot01.mp3", 
                 next: "route_pres_security_2"
             },
             'route_pres_security_2': {
-                speaker: "DickSick AI🤖",
+                speaker: "DickSuck AI🤖",
                 text: "接入成功🖇️全国各省份东北狗电子脚镣已激活。每有一个东北人因犯罪被抓，全体东北人就会被脚镣电一下...",
                 char: "🤖", 
                 bg: "",
@@ -820,7 +820,7 @@ function enterSite() {
                 next: "route_pres_security_3"
             },
             'route_pres_security_3': {
-                speaker: "DickSick AI🤖",
+                speaker: "DickSuck AI🤖",
                 text: "滴 ~💡 检测到海南省份有一起东北籍居民偷窃芒果行为，开始对全体东北人进行电击...滋滋滋滋滋⚡⚡⚡",
                 char: "🤖", 
                 bg: "",
@@ -890,8 +890,8 @@ function enterSite() {
             },
 
             'scene_takaichi_hard_war_3': {
-                speaker: "沈阳街头",
-                text: "🔈：热烈祝贺李颖、陆以恒同学成为首批‘皇协军荣誉市民’！他们已自愿改为日式名字：我是偷蛆我死全家........",
+                speaker: "沈阳街头(旁白)",
+                text: "こっち街へ行け行け、街へ行けて。",
                 next: "scene_takaichi_hard_choice"
             },
             
@@ -910,7 +910,7 @@ function enterSite() {
             'scene_hard_unwilling_choice': { 
                 type: "choice", 
                 options: [ 
-                    { label: "👈😣👆[不甘] 难道这就结束了吗?👇😣👉", target: "scene_hard_defeat_video" } 
+                    { label: "[不甘] 难道这就结束了吗！！", target: "scene_hard_defeat_video" } 
                 ] 
             },
             // 指令4 修改部分结束
@@ -950,7 +950,7 @@ function enterSite() {
             },
             'scene_ajing_7': {
                 speaker: "小偷阿晶",
-                text: "既然如此我就献出两计，你听好了",
+                text: "既然如此我就献出一计，你听好了",
                 next: "scene_ajing_12"
             },
             'scene_ajing_12': {
@@ -959,7 +959,7 @@ function enterSite() {
                 next: "scene_yinmen_array"
             },
             'scene_yinmen_array': {
-                speaker: "",
+                speaker: "旁白",
                 text: "一段时间后",
                 next: "scene_yinmen_array_1"
             },
@@ -971,7 +971,7 @@ function enterSite() {
             },
             'scene_yinmen_array_2': {
                 speaker: "李强（技术支持）",
-                text: "主席，根据阿晶先生的建议，我们已经利用大数据锁定了所有滞日华人的家属，只要一声令下...",
+                text: "主席，根据小偷阿晶先生的建议，我们已经利用大数据锁定了所有滞日支的家属，只要一声令下...",
                 next: "scene_yinmen_array_3"
             },
             'scene_yinmen_array_3': {
@@ -989,7 +989,7 @@ function enterSite() {
 
             'scene_yinmen_array_5': {
                 speaker: "小偷阿晶",
-                text: "号召全国1-30岁所有女性（处女优先级最高，处女阴气最纯、最毒），总计三亿两千万。抗拒者——全家当场暴毙（李强技术支持，已经准备好无人机投毒名单）",
+                text: "号召全国1-30岁所有女性（处女优先级最高，处女阴气最纯、最毒），总计三亿两千万。抗拒者——全家当场暴毙,已经准备好无人机投毒名单）",
                 next: "scene_yinmen_array_6"
             },
 
@@ -1007,7 +1007,7 @@ function enterSite() {
 
 
             'scene_yinmen_teshu02': {
-                speaker: "小豆阿婧",
+                speaker: "小女孩",
                 text: "叔叔我们要去哪呀？",
                 next: "scene_yinmen_teshu03"
             },
@@ -1015,7 +1015,7 @@ function enterSite() {
 
             'scene_yinmen_teshu03': {
                 speaker: "武警",
-                text: "（面无表情）去救中国。",
+                text: "（面色平静）去救中国。",
                 next: "scene_yinmen_array_7"
             },
 
@@ -1026,7 +1026,7 @@ function enterSite() {
             },
 
             'scene_yinmen_teshu04': {
-                speaker: "小偷阿晶（已经彻底疯狂，裤裆湿了）",
+                speaker: "小偷阿晶（声音发颤，裤裆湿了）",
                 text: "所有1-12岁处女跪趴翘臀，双手掰开菊穴！处子后庭最纯，最秽，最能取悦古神！",
                 next: "scene_yinmen_array_8"
             },
@@ -1044,7 +1044,7 @@ function enterSite() {
             },
 
             'scene_yinmen_array_10': {
-                speaker: "",
+                speaker: "旁白",
                 text: "荷枪实弹的解放军及特别征召的安徽河南老农民工在阵眼守护，死一般地寂静",
                 next: "scene_yinmen_array_11"
             },
@@ -1069,7 +1069,7 @@ function enterSite() {
 
             'scene_yinmen_array_13': {
                 speaker: "美军少校",
-                text: "长官！！整个舰队雷达及电子设备集体失灵！是否集体撤退。中国大陆架就在前方",
+                text: "长官！！整个舰队雷达及电子设备全部失灵！是否集体撤退。中国大陆架就在前方",
                 char: "",
                 sfx: "assets/audio/thesea002.mp3", 
                 next: "scene_yinmen_array_14"
@@ -1084,14 +1084,14 @@ function enterSite() {
 
             'scene_yinmen_array_15': {
                 speaker: "",
-                text: "所有敌舰、敌机进入秽潮范围，瞬间被“阴秽腐蚀”，钢铁像遇经血一样生锈溶解，士兵防护服被秽液渗透，皮肤起泡、阳具溃烂。",
+                text: "所有敌舰、敌机进入秽潮范围，瞬间被“阴秽腐蚀”，钢铁一经接触经血就瞬间生锈溶解，士兵们穿上防护服也无法阻止被秽液渗透！皮肤起泡、阳具溃烂。",
                 char: "",
                 next: "scene_yinmen_array_16"
             },
 
             'scene_yinmen_array_16': {
                 speaker: "",
-                text: "太平洋舰队士兵透过无人机、潜艇望远镜看到大陆海岸线那条“万里掰阴长城”，三亿个阴穴同时张开、收缩、喷射，像活物一样在呼吸。",
+                text: "太平洋舰队士兵透过无人机、潜艇望远镜看到大陆海岸线那条“万里掰阴长城”，三亿个阴穴同时张开、收缩、喷射。幸存者描述：“它们就像是活物一样在呼吸。”",
                 char: "",
                 next: "scene_yinmen_array_17"
             },
@@ -1105,7 +1105,7 @@ function enterSite() {
 
             'scene_yinmen_array_18': {
                 speaker: "",
-                text: "女性士兵更惨，直接被怨气入侵，变成阵法的“新阵眼”，在舰上开始自发掰阴，传染全舰。",
+                text: "女性士兵更惨，直接被怨气入侵，变成阵法的“新阵眼”，在舰上开始自发掰阴，成为新的传染源。",
                 char: "",
                 next: "scene_yinmen_array_19"
             },
@@ -1119,7 +1119,7 @@ function enterSite() {
 
             'scene_yinmen_array_20': {
                 speaker: "",
-                text: "三百万处女破膜的鲜血+怨气撕裂现实，太平洋海底升起一个不可名状的“伟大阴门”——比克苏鲁还古老的黑色子宫古神，无数触手是子宫颈，无数眼睛是阴道壁，嘴巴是巨型阴裂。整个联军舰队（包括航母、核潜艇）被触手拖入阴门裂隙，永远消失！！",
+                text: "三百万处女破膜的鲜血+怨气撕裂现实，太平洋海底升起一个不可名状的“伟大阴门”——比人类历史还古老的黑色子宫古神，无数触手是子宫颈，无数眼睛是阴道壁，嘴巴是巨型阴裂。整个联军舰队（包括航母、核潜艇）被触手拖入阴门裂隙，永远消失！！",
                 char: "",
                 next: "scene_yinmen_array_21"
             },
@@ -1149,7 +1149,7 @@ function enterSite() {
 
             'sscene_yinmen_array_24': {
                 speaker: "{name}",
-                text: "习主席，所有做空共和国的滞日支那猪的坐标均已定位",
+                text: "总书记，所有做空共和国的滞日支的坐标均已定位",
                 char: "",
                 next: "sscene_ailunxigeer_array_25"
             },
@@ -1880,7 +1880,7 @@ function triggerEnding(type) {
 
         /* --- 6. 留言板政审系统 --- */
         const giscusConfig = {
-            repo: "ilovefriessss/xidadahittaiwanin2025",
+            repo: "ilovefriessss/xijinping8964",
             repoId: "R_kgDOQZmoow",
             category: "Announcements",
             categoryId: "DIC_kwDOQZmoo84CyAZN"

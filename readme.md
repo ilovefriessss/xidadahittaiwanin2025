@@ -13,8 +13,8 @@
 ## 🚀 如何运行 (How to Run)
 
 ### 在线体验 (GitHub Pages)
-1. 在仓库的 **Settings -> Pages** 中启用 GitHub Pages。
-2. 打开生成的页面链接即可直接游玩。
+1. 在顶部菜单栏的 **Settings ->左侧菜单栏 Pages** 中启用 GitHub Pages。
+2. 点击"Visit site"即可直接游玩。
 
 ### 本地运行
 1. 克隆仓库到本地：
