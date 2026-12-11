@@ -170,7 +170,7 @@ renderAchievements();
             { url: 'assets/audio/backgroundmusic004.mp3', name: 'Track 4: ssstttaaarrr' },
             { url: 'assets/audio/backgroundmusic005.mp3', name: 'Track 5: DECO27,初音ミク - モニタリング' },
             { url: 'assets/audio/backgroundmusic006.mp3', name: 'Track 6: DECO27,初音ミク - 乙女解剖' },
-            { url: 'assets/audio/backgroundmusic007.mp3', name: 'Track 7: たかやん - 推しと結婚したくてしぬ！' },
+            { url: 'assets/audio/backgroundmusic007.mp3', name: 'Track 7: Araguasumaxijinping' },
             { url: 'assets/audio/backgroundmusic008.mp3', name: 'Track 8: 香椎モイミ,音街ウナ - 初恋日記 feat.音街ウナ' }
         ];
         let currentTrackIndex = 0;
