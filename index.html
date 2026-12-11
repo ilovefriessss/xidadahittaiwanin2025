@@ -8,23 +8,13 @@
 </head>
 <body>
 
-<!-- 伪装 Windows 系统弹窗 -->
-    <div id="sys-cam-alert">
-        <div class="sys-icon-area">
-            <div class="sys-icon-img">🛡️</div>
-        </div>
-        <div class="sys-content-area">
-            <div class="sys-title">Windows 安全中心</div>
-            <div class="sys-message">检测到未知应用正在尝试访问您的摄像头，如果您未发起此操作，请立即阻止</div>
-        </div>
-    </div>
-
     <!-- 音乐播放器 UI -->
     <div id="music-player-ui" style="display:none;">
         <div class="player-controls">
-            <span class="player-btn" onclick="toggleMusic()" id="btn-play-pause" title="播放/暂停">⏯</span>
-            <span class="player-btn" onclick="playNextTrack()" title="下一首">⏭</span>
-            <span class="player-btn" onclick="togglePlayMode()" id="btn-mode" style="font-size:16px; font-weight:bold;" title="切换模式">[序]</span>
+            <span class="player-btn" onclick="toggleMusic()" id="btn-play-pause" title="播放/暂停">▶</span>
+            <span class="player-btn" onclick="playNextTrack(true)" title="下一首">⏭</span>
+            <span class="player-btn" onclick="togglePlayMode()" id="btn-mode" style="font-size:15px; font-weight:bold;" title="切换模式（按序/单曲/随机）">[序]</span>
+            <span class="player-btn" id="btn-view-mode" onclick="toggleMobileViewMode()" style="font-size:18px;" title="横屏/专注宽屏切换">📺</span>
             <span class="player-btn" id="btn-achievements" onclick="toggleAchievements()" title="结局成就">🏆<i id="ach-badge" class="ach-badge">0/0</i></span>
         </div>
         <div class="track-info">
@@ -46,7 +36,7 @@
     <!-- 碰撞反弹水印 -->
     <img id="bouncing-watermark" src="assets/images/watepack.jpg" alt="Wave">
 
-    <div class="container" id="main-container">
+    <div class="container" id="main-container" style="display:none;">
         <!-- 左侧栏 -->
         <aside class="sidebar">
             <div style="background:var(--neon-pink); color:#fff; transform:rotate(-2deg); padding:5px; font-size:20px;">❤ XiXi-Chan ❤</div>
@@ -113,7 +103,7 @@
                     </div>
 
                     <!-- 场景2: 输入名字 -->
-                    <div id="layer-name-input" class="input-layer">
+                    <div id="layer-name-input" class="input-layer" style="display:none;">
                         <p style="color:#fff; margin-bottom:10px;">*门缓缓打开*</p>
                         <h3 style="color:var(--neon-pink);">“来啦？先报上你的名字，让我记在小本本上。”</h3>
                         <input type="text" id="input-player-name" class="input-field" placeholder="在此输入名字..." maxlength="8">
@@ -121,8 +111,8 @@
                     </div>
 
                     <!-- 对话回看按钮与面板（进入剧情后显示，触发结局后隐藏禁用） -->
-                    <button id="backlog-btn" class="win95-backlog-btn" onclick="toggleBacklog()" title="查看对话历史">📜 回看</button>
-                    <div id="backlog-modal" class="backlog-modal" onclick="toggleBacklog(false)">
+                    <button id="backlog-btn" class="win95-backlog-btn" style="display:none;" onclick="toggleBacklog()" title="查看对话历史">📜 回看</button>
+                    <div id="backlog-modal" class="backlog-modal" style="display:none;" onclick="toggleBacklog(false)">
                         <div class="backlog-window" onclick="event.stopPropagation()">
                             <div class="backlog-header">
                                 <span>📜 BACKLOG.txt — 对话记录</span>
@@ -133,17 +123,17 @@
                     </div>
 
                     <!-- 对话框 -->
-                    <div class="dialogue-box" id="d-box" onclick="nextStep()">
+                    <div class="dialogue-box" id="d-box" style="display:none;" onclick="nextStep()">
                         <div class="speaker-name" id="g-speaker">???</div>
                         <div id="g-text">...</div>
                         <div style="position:absolute; bottom:5px; right:10px; animation:bounce 1s infinite;">▼</div>
                     </div>
 
                     <!-- 选项层 -->
-                    <div class="choices-overlay" id="g-choices"></div>
+                    <div class="choices-overlay" id="g-choices" style="display:none;"></div>
 
                     <!-- 结局: 习主席死亡 -->
-                    <div class="ending-overlay bad-end-xi" id="end-bad-xi">
+                    <div class="ending-overlay bad-end-xi" id="end-bad-xi" style="display:none;">
                         <div style="border:4px solid #fff; width:150px; height:200px; background:#333; margin:10px;">
                             <img src="assets/images/bad end2.png" style="width:100%; height:100%; filter:grayscale(100%);">
                         </div>
@@ -153,7 +143,7 @@
                     </div>
 
                     <!-- 结局: 主角累死 (女兵检阅) -->
-                    <div class="ending-overlay bad-end-xi" id="end-bad-exhaustion" style="background:#222;">
+                    <div class="ending-overlay bad-end-xi" id="end-bad-exhaustion" style="display:none; background:#222;">
                         <h2 style="background:white; color:black; padding:5px;">OBITUARY</h2>
                         <div style="font-size:60px;">☠️</div>
                         <h3>你殉职了</h3>
@@ -164,7 +154,7 @@
                     </div>
 
                     <!-- 结局: 柬埔寨活摘 -->
-                    <div class="ending-overlay bad-end-cambodia" id="end-bad-cambodia">
+                    <div class="ending-overlay bad-end-cambodia" id="end-bad-cambodia" style="display:none;">
                         <h1 style="font-size:40px; color:#ff0000; text-shadow:3px 3px 0 #000;">YOU DIED</h1>
                         <div style="width:80%; border:1px solid red; padding:10px; background:rgba(0,0,0,0.5); font-size:16px; line-height:1.5;">
                             <p>你的视线逐渐模糊...</p>
@@ -177,7 +167,7 @@
                     </div>
 
                     <!-- 好结局 -->
-                    <div class="ending-overlay good-end" id="end-good">
+                    <div class="ending-overlay good-end" id="end-good" style="display:none;">
                         <div class="hp-hearts" aria-hidden="true"><span>❤</span><span>💗</span><span>❤</span><span>💕</span><span>❤</span><span>💗</span><span>💕</span><span>❤</span></div>
                         <div class="hp-window">
                             <div class="hp-titlebar"><span>HAPPY_END.exe</span><span>[X]</span></div>
@@ -201,7 +191,7 @@
                     </div>
 
                     <!-- 新结局：文科生救国 (粉色) -->
-                    <div class="ending-overlay good-end-pink" id="end-good-pink">
+                    <div class="ending-overlay good-end-pink" id="end-good-pink" style="display:none;">
                         <h1 style="font-size:50px; color:#fff; text-shadow: 3px 3px 0 #ff007c;">🌸 TRUE LOVE ENDING 🌸</h1>
                         <p style="font-size:20px; font-weight:bold;">文科生救国！中日亲善！</p>
                         <br>
@@ -216,7 +206,7 @@
                     </div>
 
                     <!-- 真结局 -->
-                    <div class="ending-overlay true-end" id="end-true">
+                    <div class="ending-overlay true-end" id="end-true" style="display:none;">
                         <h2 style="color:red; border-bottom:1px solid red;">⚠ STATE SECURITY ALERT ⚠</h2>
                         <br>
                         <p>并没有什么地雷缺爱少女。</p>
@@ -278,7 +268,7 @@
     </div>
 
     <!-- 结局成就面板 -->
-    <div id="ach-overlay" onclick="toggleAchievements(false)">
+    <div id="ach-overlay" style="display:none;" onclick="toggleAchievements(false)">
         <div class="ach-panel" onclick="event.stopPropagation()">
             <div class="ach-titlebar"><span>ENDINGS.log</span><span class="ach-close" onclick="toggleAchievements(false)">[X]</span></div>
             <div class="ach-summary">
@@ -290,6 +280,27 @@
         </div>
     </div>
     <div id="ach-toast"></div>
+
+    <!-- 伪装 Windows 系统安全中心弹窗（移至末尾并默认 hidden，防止网卡未加载 CSS 时裸露在首行） -->
+    <div id="sys-cam-alert" hidden style="display:none;">
+        <div class="sys-toast-top">
+            <span class="sys-toast-app">
+                <img src="assets/images/win-security-shield.svg" class="sys-mini-shield" alt="">
+                <span>Windows 安全中心</span>
+            </span>
+            <span class="sys-toast-actions">···&nbsp;&nbsp;×</span>
+        </div>
+        <div class="sys-toast-body">
+            <div class="sys-icon-area">
+                <img src="assets/images/win-security-shield.svg" class="sys-shield-svg" alt="Windows 安全中心">
+            </div>
+            <div class="sys-content-area">
+                <div class="sys-title">摄像头隐私保护警告</div>
+                <div class="sys-message">检测到未知应用正在尝试访问您的摄像头，如果您未发起此操作，请立即阻止</div>
+                <div class="sys-meta">刚刚 · 系统安全服务</div>
+            </div>
+        </div>
+    </div>
 
     <!-- 脚本区域 -->
     <script type="module" src="js/main.js"></script>

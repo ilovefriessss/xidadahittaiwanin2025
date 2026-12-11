@@ -49,10 +49,10 @@
             display: flex; flex-direction: column; align-items: flex-end;
             box-shadow: 4px 4px 0 var(--deep-purple);
             color: var(--cyan);
-            width: 220px;
+            width: 260px;
             user-select: none;
         }
-        .player-controls { display: flex; gap: 15px; align-items: center; margin-bottom: 8px; width: 100%; justify-content: center; }
+        .player-controls { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; width: 100%; justify-content: center; }
         .player-btn { cursor: pointer; font-size: 24px; user-select: none; transition: 0.1s; filter: drop-shadow(0 0 2px var(--cyan)); }
         .player-btn:active { transform: scale(0.9); color: #fff; }
         .track-info { 
@@ -93,31 +93,46 @@
             display: inline-block;
             border: none;
         }
-        /* --- 伪装系统弹窗 --- */
+        /* --- 伪装 Windows 10/11 安全中心通知弹窗 --- */
         #sys-cam-alert {
-            position: fixed; 
+            position: fixed;
             bottom: 20px;
-            right: -400px; /* 初始隐藏在屏幕右侧外面 */
-            width: 360px;
-            height: 100px;
-            background: #1f1f1f; /* Win10 暗色背景 */
-            color: #fff; 
-            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            right: -420px; /* 初始隐藏在屏幕右侧外面 */
+            width: min(364px, calc(100vw - 24px));
+            background: rgba(31, 31, 31, 0.96);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-left: 4px solid #0078d4;
+            border-radius: 6px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
             z-index: 10001;
-            display: flex; 
-            align-items: center; 
-            padding: 0;
-            border-left: 4px solid #0078d7; /* Win10 蓝色装饰条 */
-            transition: right 0.5s cubic-bezier(0.25, 1, 0.5, 1); /* 滑出动画 */
-            font-family: 'Microsoft YaHei', sans-serif !important; /* 强制系统字体 */
+            display: flex;
+            flex-direction: column;
+            padding: 10px 14px 12px;
+            transition: right 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif !important;
             cursor: default;
             user-select: none;
         }
-        .sys-icon-area { width: 60px; height: 100%; display: flex; justify-content: center; align-items: center; }
-        .sys-icon-img { font-size: 30px; }
-        .sys-content-area { flex: 1; padding: 10px; display: flex; flex-direction: column; justify-content: center; }
-        .sys-title { font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #ccc; }
-        .sys-message { font-size: 15px; color: #fff; font-weight: normal; }
+        #sys-cam-alert * {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif !important;
+        }
+        .sys-toast-top {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 8px; font-size: 12px; color: #cfcfcf;
+        }
+        .sys-toast-app { display: inline-flex; align-items: center; gap: 6px; }
+        .sys-mini-shield { width: 15px; height: 15px; display: block; }
+        .sys-toast-actions { color: #8c8c8c; font-size: 13px; letter-spacing: 1px; }
+        .sys-toast-body { display: flex; align-items: flex-start; gap: 12px; }
+        .sys-icon-area { width: 46px; flex-shrink: 0; display: flex; justify-content: center; padding-top: 2px; }
+        .sys-shield-svg { width: 44px; height: 44px; display: block; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45)); }
+        .sys-content-area { flex: 1; display: flex; flex-direction: column; gap: 3px; text-align: left; }
+        .sys-title { font-size: 14px; font-weight: 600; color: #ffffff; }
+        .sys-message { font-size: 13px; color: #d6d6d6; line-height: 1.45; font-weight: normal; }
+        .sys-meta { font-size: 11px; color: #9a9a9a; margin-top: 3px; }
         
         /* 扫描线 */
         .scanlines {
@@ -141,24 +156,102 @@
             display: none; grid-template-columns: 280px 1fr; gap: 20px;
             position: relative; z-index: 10;
         }
-        /* --- 手机端适配增强 --- */
-        @media (max-width: 850px) { 
-            .container { 
-                grid-template-columns: 1fr; 
+        /* --- 手机端适配增强（避免窄屏挤占与播放器遮挡游戏画面） --- */
+        @media (max-width: 850px) {
+            body {
+                padding-top: 72px; /* 给顶部固定音乐条留出空间，不遮挡游戏内容 */
             }
-            
-            /* 1. 增加手机上游戏画面的高度 */
+            #music-player-ui {
+                top: 6px !important;
+                left: 8px !important;
+                right: 8px !important;
+                width: auto !important;
+                padding: 8px 12px !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                gap: 10px;
+            }
+            #music-player-ui .player-controls {
+                width: auto;
+                margin-bottom: 0;
+                gap: 12px;
+                flex-shrink: 0;
+            }
+            #music-player-ui .player-btn { font-size: 20px; }
+            #music-player-ui .track-info {
+                border-top: none;
+                border-left: 1px dotted var(--neon-pink);
+                padding-top: 0;
+                padding-left: 8px;
+                flex: 1;
+                min-width: 0;
+            }
+            .container {
+                grid-template-columns: 1fr;
+                padding: 8px;
+                gap: 12px;
+            }
+            /* 手机端把游戏区域提到侧边栏之前，进站先看游戏 */
+            .container main { order: 1; min-width: 0; }
+            .container .sidebar { order: 2; }
             .game-screen {
-                height: 550px !important; /* 原来是450px，改高一点 */
+                height: clamp(420px, 64vh, 520px) !important;
             }
-
-            /* 2. 调整对话框，防止文字被切掉 */
+            .character-sprite {
+                height: 82%;
+            }
             .dialogue-box {
-                height: 140px !important; /* 对话框加高 */
-                bottom: 10px !important;
-                padding: 10px !important;
-                overflow-y: auto; /* 关键：如果文字实在太多，允许上下滚动查看！ */
+                left: 3%;
+                width: 94%;
+                height: 128px !important;
+                bottom: 8px !important;
+                padding: 12px 10px 10px !important;
+                font-size: 15px;
+                overflow-y: auto;
             }
+            .choice-btn {
+                width: 92%;
+                padding: 10px 14px;
+                font-size: 15px;
+            }
+            #bouncing-watermark {
+                width: 72px;
+                height: 72px;
+            }
+        }
+
+        /* 专注宽屏/横屏切换模式 */
+        #btn-view-mode.active-mode { color: var(--neon-pink); filter: drop-shadow(0 0 6px var(--neon-pink)); }
+        body.wide-view-mode .sidebar { display: none; }
+        body.wide-view-mode .container {
+            max-width: 1180px;
+            grid-template-columns: 1fr;
+            padding: 8px;
+        }
+        body.wide-view-mode .game-screen {
+            height: min(76vh, 620px) !important;
+        }
+        /* Xi-Tok 手机端静音自动播放时的“点击开声音”提示按钮 */
+        .tt-unmute-btn {
+            position: absolute; top: 14px; right: 14px; z-index: 25;
+            align-items: center; gap: 4px;
+            padding: 6px 12px; border-radius: 20px;
+            background: rgba(10, 0, 20, 0.82); color: var(--cyan);
+            border: 1px solid var(--cyan); font-size: 13px; cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.45);
+        }
+        /* 评论区第 3 次违禁词：区块故障抖动 */
+        .censorship-glitch {
+            animation: censorGlitch 0.16s linear 5;
+            box-shadow: 0 0 24px #ff0000 !important;
+            border-color: #ff0000 !important;
+        }
+        @keyframes censorGlitch {
+            0%   { transform: translate(0, 0); filter: hue-rotate(0deg); }
+            25%  { transform: translate(-6px, 2px); filter: hue-rotate(70deg) contrast(1.4); }
+            50%  { transform: translate(6px, -2px); filter: invert(0.15); }
+            75%  { transform: translate(-4px, -2px); filter: hue-rotate(-70deg); }
+            100% { transform: translate(0, 0); filter: none; }
         }
 
         /* 侧边栏（蒸汽波磨砂玻璃 + 硬像素投影） */
@@ -185,7 +278,7 @@
 
         .stats { text-align: left; font-size: 14px; line-height: 1.8; border-top: 1px dotted var(--light-pink); padding-top: 10px; }
 
-        /* 提示框（Win95 斜角 + 蒸汽波硬投影） */
+        /* 提示框（Win95 斜角 + 蒸汽波硬投影 + 千禧年广告条柔和微闪） */
         .tip-box-container {
             background: linear-gradient(135deg, #00f3ff 0%, #7de0ff 100%);
             color: #0a000f;
@@ -193,7 +286,32 @@
             padding: 15px; margin-bottom: 20px;
             box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.25), inset 2px 2px 0 rgba(255, 255, 255, 0.7), 5px 5px 0 var(--neon-pink);
             position: relative; min-height: 60px; display: flex; align-items: center;
-            user-select: none;
+            user-select: none; cursor: pointer; overflow: visible;
+            animation: y2kBannerPulse 3.6s ease-in-out infinite;
+        }
+        .tip-box-container::after {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.26) 50%, transparent 70%);
+            background-size: 220% 100%;
+            animation: y2kBannerSheen 5.5s ease-in-out infinite;
+        }
+        @keyframes y2kBannerPulse {
+            0%, 100% {
+                border-color: #ffffff;
+                box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.25), inset 2px 2px 0 rgba(255, 255, 255, 0.7), 5px 5px 0 var(--neon-pink), 0 0 8px rgba(0, 243, 255, 0.25);
+            }
+            50% {
+                border-color: #ffe6f2;
+                box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.25), inset 2px 2px 0 rgba(255, 255, 255, 0.85), 5px 5px 0 var(--neon-pink), 0 0 18px rgba(255, 0, 124, 0.52);
+            }
+        }
+        @keyframes y2kBannerSheen {
+            0%, 60% { background-position: 200% 0; opacity: 0; }
+            75%     { opacity: 1; }
+            100%    { background-position: -120% 0; opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .tip-box-container, .tip-box-container::after { animation: none; }
         }
         .tip-label {
             position: absolute; top: -10px; left: 10px; 
@@ -470,7 +588,7 @@
     right: 20px;
     z-index: 9995;
     
-    width: 220px;
+    width: 260px;
     padding: 15px; /* 内容内边距 */
     
     display: flex;

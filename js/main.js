@@ -37,6 +37,7 @@ window.handleGameClose = handleGameClose;
 window.handleDisagreeClick = handleDisagreeClick;
 window.toggleBacklog = toggleBacklog;
 window.replayBacklogVoice = replayBacklogVoice;
+window.toggleMobileViewMode = toggleMobileViewMode;
 renderAchievements();
 
 // --- 新增：音频状态管理器 ---
@@ -73,58 +74,133 @@ renderAchievements();
             { url: 'assets/audio/backgroundmusic008.mp3', name: 'Track 8: 香椎モイミ,音街ウナ - 初恋日記 feat.音街ウナ' }
         ];
         let currentTrackIndex = 0;
-        let playMode = 'sequence'; 
+        let playMode = 'sequence'; // sequence(按序) | loop_one(单曲循环) | shuffle(伪随机)
+        let shuffleBag = [];       // 伪随机洗牌袋：确保一轮播完不重复、且不连续播同一首
         const audioBGM = new Audio();
         let isMusicPlaying = false;
+        let wantMusicPlaying = false; // 记录玩家意图，避免 ended 前的 pause 事件打断自动连播
+
+        function refillShuffleBag(excludeIndex) {
+            const indices = musicPlaylist.map((_, idx) => idx).filter(idx => idx !== excludeIndex);
+            for (let i = indices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indices[i], indices[j]] = [indices[j], indices[i]];
+            }
+            shuffleBag = indices;
+        }
+
+        function pickNextTrackIndex() {
+            if (playMode === 'shuffle') {
+                if (shuffleBag.length === 0) refillShuffleBag(currentTrackIndex);
+                return shuffleBag.shift();
+            }
+            return (currentTrackIndex + 1) % musicPlaylist.length;
+        }
 
         function initMusicPlayer() {
             audioBGM.src = musicPlaylist[currentTrackIndex].url;
             audioBGM.volume = 0.5;
             updateTrackInfo();
             
-            // 监听：播放时开启特效
+            // 监听：播放时开启特效，按钮切换为“暂停”符号
             audioBGM.addEventListener('play', () => {
                 isMusicPlaying = true;
-                document.getElementById('btn-play-pause').innerHTML = "⏸";
-                // 【关键】添加节奏特效 class
+                wantMusicPlaying = true;
+                const btn = document.getElementById('btn-play-pause');
+                if (btn) btn.innerHTML = "⏸";
                 document.getElementById('music-player-ui').classList.add('playing-beat');
             });
 
-            // 监听：暂停或结束时关闭特效
+            // 监听：暂停时关闭特效，按钮切换为“播放”符号（自然播放结束时不改 wantMusicPlaying）
             audioBGM.addEventListener('pause', () => {
                 isMusicPlaying = false;
-                document.getElementById('btn-play-pause').innerHTML = "⏯";
-                // 【关键】移除节奏特效 class
-                document.getElementById('music-player-ui').classList.remove('playing-beat');
+                if (!audioBGM.ended) {
+                    const btn = document.getElementById('btn-play-pause');
+                    if (btn) btn.innerHTML = "▶";
+                    document.getElementById('music-player-ui').classList.remove('playing-beat');
+                }
             });
 
+            // 播完自动连播：按序 / 单曲循环 / 伪随机
             audioBGM.addEventListener('ended', () => {
-                if (playMode === 'sequence') { playNextTrack(); } 
-                else { audioBGM.currentTime = 0; audioBGM.play(); }
+                if (playMode === 'loop_one') {
+                    audioBGM.currentTime = 0;
+                    audioBGM.play().catch(e => console.log("Loop replay failed", e));
+                } else {
+                    playNextTrack(true);
+                }
             });
         }
 
         function toggleMusic() {
             if (audioBGM.paused) {
-                // 尝试播放（特效会在上面的 'play' 事件中自动触发）
+                wantMusicPlaying = true;
                 audioBGM.play().catch(e => console.log("Play failed", e));
             } else {
+                wantMusicPlaying = false;
                 audioBGM.pause();
             }
         }
-        function playNextTrack() {
-            currentTrackIndex = (currentTrackIndex + 1) % musicPlaylist.length;
+
+        function playNextTrack(forcePlay = false) {
+            const shouldPlay = forcePlay || isMusicPlaying || wantMusicPlaying;
+            currentTrackIndex = pickNextTrackIndex();
             audioBGM.src = musicPlaylist[currentTrackIndex].url;
             updateTrackInfo();
-            if (isMusicPlaying) audioBGM.play();
+            if (shouldPlay) {
+                wantMusicPlaying = true;
+                audioBGM.play().catch(e => console.log("Next track play failed", e));
+            }
         }
 
         function togglePlayMode() {
             const btn = document.getElementById('btn-mode');
             if (playMode === 'sequence') {
-                playMode = 'loop_one'; btn.innerHTML = "[单曲]";
+                playMode = 'loop_one';
+                if (btn) btn.innerHTML = "[单]";
+            } else if (playMode === 'loop_one') {
+                playMode = 'shuffle';
+                refillShuffleBag(currentTrackIndex);
+                if (btn) btn.innerHTML = "[随]";
             } else {
-                playMode = 'sequence'; btn.innerHTML = "[列表]";
+                playMode = 'sequence';
+                if (btn) btn.innerHTML = "[序]";
+            }
+        }
+
+        // 手机端/桌面端：横屏或专注宽屏视图切换按钮
+        async function toggleMobileViewMode() {
+            const btn = document.getElementById('btn-view-mode');
+            const isMobile = window.innerWidth <= 850 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+            const isWide = document.body.classList.toggle('wide-view-mode');
+            if (btn) btn.classList.toggle('active-mode', isWide);
+
+            // 手机端尝试全屏并锁定横屏（Android 支持，iOS Safari 不支持时自动走宽屏聚焦样式兜底）
+            if (isMobile) {
+                try {
+                    if (isWide) {
+                        const root = document.getElementById('game-root') || document.documentElement;
+                        if (!document.fullscreenElement && root.requestFullscreen) {
+                            await root.requestFullscreen();
+                        }
+                        if (screen.orientation && screen.orientation.lock) {
+                            await screen.orientation.lock('landscape');
+                        }
+                    } else {
+                        if (screen.orientation && screen.orientation.unlock) {
+                            screen.orientation.unlock();
+                        }
+                        if (document.fullscreenElement && document.exitFullscreen) {
+                            await document.exitFullscreen();
+                        }
+                    }
+                } catch (e) {
+                    // iOS 等不支持横屏锁定或全屏的浏览器，静默降级为 CSS 宽屏聚焦模式
+                }
+            }
+            const gameRoot = document.getElementById('game-root');
+            if (isWide && gameRoot) {
+                gameRoot.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
         }
 
@@ -150,25 +226,49 @@ renderAchievements();
 
         /* --- 2. 随机提示框 (Tip Box) --- */
         const systemTips = [
-            "💡 TIP: 连续点击水印可能会触发某些国安机关的注意...",
             "📢 系统广播: 加入tg群组获取最新更新信息 t.me/nmudmlclub",
             "习猪头，我梯子卡了！！！！",
             "📢 系统广播: 全体居民请注意，今日核酸检测将在30分钟后开始。",
-            "📢 系统广播: 别做梦了，你的Remake目的地已锁定：河南驻马店。",
-            "💡 TIP: 习主席最喜欢的东西是绝对的忠诚。",
+            "别做梦了，你的Remake目的地已锁定：河南驻马店。",
+            "习主席最喜欢的食物是江米条",
             "📢 招募黑奴: 通过考核后可进入GitHub项目组 审核群 t.me/nmudmlclub",
             "📢 招募: 柬埔寨生物实验室诚招志愿者，包吃包住（永久）。",
             "💡 TIP: 吃饱了撑的没事干？不如去梁家河突开两个沼气池助助兴。",
-            "📢: 傻逼偷蛆李颖、陆以恒、芙宁娜你们全家死光光",
             "有没有人给我一次完整的性爱........",
             "📢 寻人启事: where is 秦刚",
-            "📢 系统广播: 李嘉就是个卖逼的"
+            "💡 TIP: 手机端点击顶部 📺 按钮可切换宽屏/横屏模式，游戏体验更佳！",
+            "系统提示: 顶部 🏆 按钮里藏着全部 8 个结局的收集进度，包含 1 个隐藏结局。",
+            "📜 tips: 刚才手滑点太快没看清？游戏右上角「回看」可以翻记录，还能重播语音。"
         ];
+        let tipBag = [];
+        let lastTipIndex = -1;
+        let tipTimer = null;
+
+        function refillTipBag() {
+            const indices = systemTips.map((_, idx) => idx);
+            for (let i = indices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indices[i], indices[j]] = [indices[j], indices[i]];
+            }
+            // 防止新旧两轮衔接时连续出现同一条
+            if (indices.length > 1 && indices[0] === lastTipIndex) {
+                [indices[0], indices[indices.length - 1]] = [indices[indices.length - 1], indices[0]];
+            }
+            tipBag = indices;
+        }
 
         function updateRandomTip() {
             const tipContent = document.getElementById('random-tip-content');
-            const randomTip = systemTips[Math.floor(Math.random() * systemTips.length)];
-            tipContent.innerHTML = randomTip;
+            if (!tipContent || systemTips.length === 0) return;
+            if (tipBag.length === 0) refillTipBag();
+            const idx = tipBag.shift();
+            lastTipIndex = idx;
+            tipContent.innerHTML = systemTips[idx];
+        }
+
+        function resetTipTimer() {
+            if (tipTimer) clearInterval(tipTimer);
+            tipTimer = setInterval(updateRandomTip, 8000);
         }
 
         /* --- 3. 全局变量与启动 --- */
@@ -197,7 +297,17 @@ function enterSite() {
             requestAnimationFrame(animateWatermark);
             
             updateRandomTip();
-            setInterval(updateRandomTip, 8000); 
+            resetTipTimer();
+            const tipBox = document.querySelector('.tip-box-container');
+            if (tipBox && !tipBox.dataset.boundClick) {
+                tipBox.dataset.boundClick = '1';
+                tipBox.title = '点击切换下一条广播';
+                tipBox.addEventListener('click', () => {
+                    AudioEngine.playClickSound();
+                    updateRandomTip();
+                    resetTipTimer();
+                });
+            }
             siteEnterTime = Date.now();
             initDevtoolsTrap();
 
@@ -340,8 +450,23 @@ function enterSite() {
             list.scrollTop = list.scrollHeight;
         }
 
+        /* --- 停止当前人物语音（切换任何对话、选项、视频、结局时统一调用） --- */
+        function stopCurrentVoice() {
+            if (currentVoice) {
+                currentVoice.pause();
+                currentVoice.currentTime = 0;
+                currentVoice = null;
+            }
+            if (replayVoiceAudio) {
+                replayVoiceAudio.pause();
+                replayVoiceAudio.currentTime = 0;
+                replayVoiceAudio = null;
+            }
+        }
+
         /* --- 强制视频播放逻辑 (指令2: 修复视频播放函数) --- */
         function playEndingVideo(videoSrc, audioUrl, nextSceneId) {
+            stopCurrentVoice();
             setBacklogVisible(false);
             // 1. 暂停BGM
             audioBGM.pause();
@@ -1391,9 +1516,9 @@ function loadScene(id) {
             // ★★★ 新增：音频控制逻辑开始 ★★★
             // =========================================
 
-            // A. 人物语音 (只播放一次，且点击下一句时自动打断上一句)
+            // A. 人物语音：无论新场景有没有语音，先彻底停掉上一句，防止串音
+            stopCurrentVoice();
             if (data.voice) {
-                if (currentVoice) { currentVoice.pause(); currentVoice = null; } // 打断上一句
                 currentVoice = new Audio(data.voice);
                 currentVoice.play().catch(e => console.log("Voice play error:", e));
             }
@@ -1485,6 +1610,7 @@ function loadScene(id) {
         }
 
 function triggerEnding(type) {
+            stopCurrentVoice();
             isEndingReached = true;
             setBacklogVisible(false);
             unlockEnding(type);
@@ -1604,6 +1730,7 @@ function triggerEnding(type) {
         function triggerTrueEnd() {
             if (trueEndTriggered) return;
             trueEndTriggered = true;
+            stopCurrentVoice();
             isEndingReached = true;
             setBacklogVisible(false);
             stopGuide();
@@ -1660,18 +1787,16 @@ function triggerEnding(type) {
 > UPLOADING BIOMETRICS... 100%
             `;
 
-            // 【修改点4：Windows 弹窗动画 - 从右侧滑入】
+            // 【修改点4：Windows 安全中心弹窗动画 - 先显示再从右侧滑入】
             setTimeout(() => {
                 const camAlert = document.getElementById('sys-cam-alert');
-                // 这里的 right = 20px 就是让它从 -400px 滑入屏幕
-                camAlert.style.right = '20px'; 
-                
-                // 3秒后收回（可选，模拟真实通知消失）
-                /*
-                setTimeout(() => {
-                    camAlert.style.right = '-400px';
-                }, 5000);
-                */
+                if (camAlert) {
+                    camAlert.hidden = false;
+                    camAlert.style.display = 'flex';
+                    requestAnimationFrame(() => {
+                        camAlert.style.right = '20px';
+                    });
+                }
             }, 1000);
 
             // 7秒倒计时跳转
@@ -1694,33 +1819,64 @@ function triggerEnding(type) {
             categoryId: "DIC_kwDOQZmoo84CyAZN"
         };
 
-        const requiredPassphrase = "习主席万岁"; 
+        const requiredPassphrase = "习主席万岁";
+        let forbiddenStrikeCount = 0; // 单次页面访问累计输入违禁词次数（普通输错不计入）
 
 function checkCensorship() {
-            const input = document.getElementById('censorship-input').value.trim();
+            const inputEl = document.getElementById('censorship-input');
+            const input = inputEl.value.trim();
             const errorMsg = document.getElementById('censorship-error');
+            const gate = document.getElementById('censorship-gate');
 
             // 先校验通关密语，确保正确密语 100% 放行
             if (input === requiredPassphrase) {
                 AudioEngine.playTypeSound();
-                document.getElementById('censorship-gate').style.display = 'none';
+                if (gate) gate.style.display = 'none';
                 document.getElementById('giscus-container').style.display = 'block';
                 loadGiscus();
                 return;
             }
             
+            // 检查是否命中违禁词（仅命中违禁词才累计次数，普通输错不计数）
+            let hitForbidden = false;
             for (let word of forbiddenWords) {
                 if (input.includes(word)) {
-                    AudioEngine.playClickSound();
-                    errorMsg.innerText = "❌ 警告：检测到反动言论！网警已定位！";
-                    errorMsg.style.display = "block";
-                    document.getElementById('censorship-input').value = "";
-                    // 隐藏结局触发入口 3：评论区门禁输入违禁词直接触发真结局
-                    triggerTrueEnd();
-                    return;
+                    hitForbidden = true;
+                    break;
                 }
             }
 
+            if (hitForbidden) {
+                forbiddenStrikeCount++;
+                AudioEngine.playClickSound();
+                inputEl.value = "";
+                errorMsg.style.display = "block";
+
+                if (forbiddenStrikeCount === 1) {
+                    // 第 1 次：伪装成普通的口令错误
+                    errorMsg.innerText = "❌ 错误：口令不正确！全过程民主通过了吗？";
+                } else if (forbiddenStrikeCount === 2) {
+                    // 第 2 次：正式报错警告
+                    errorMsg.innerText = "⚠️ 报错：检测到违规敏感词！请规范发言，系统已记录本次异常。";
+                } else if (forbiddenStrikeCount === 3) {
+                    // 第 3 次：评论区区块抖动 + 报错与乱码警告
+                    errorMsg.innerText = "❌ [ERR_0x4E2F] 审查异常！！违█禁█信█号已标▓记░ 请立▒即停█止... 0xFF9A";
+                    const wrapper = document.querySelector('.comment-section-wrapper');
+                    if (wrapper) {
+                        wrapper.classList.remove('censorship-glitch');
+                        void wrapper.offsetWidth;
+                        wrapper.classList.add('censorship-glitch');
+                        setTimeout(() => wrapper.classList.remove('censorship-glitch'), 900);
+                    }
+                } else {
+                    // 第 4 次：触发隐藏结局
+                    errorMsg.innerText = "❌ 警告：检测到持续违规言论！网警已定位！";
+                    triggerTrueEnd();
+                }
+                return;
+            }
+
+            // 普通输错：不计入违禁词次数
             AudioEngine.playClickSound();
             errorMsg.innerText = "❌ 错误：口令不正确！全过程民主通过了吗？";
             errorMsg.style.display = "block";
@@ -1839,9 +1995,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const finalUrl = getVideoUrl(videoData.src);
         const docId = sanitizeKey(videoData.src);
 
-        // 构建 HTML 结构
+        // 构建 HTML 结构（补齐移动端内联自动播放属性与静音解除提示按钮）
         div.innerHTML = `
-            <video controls loop playsinline webkit-playsinline preload="none" data-src="${finalUrl}"></video>
+            <video controls loop playsinline webkit-playsinline x5-playsinline="true" x5-video-player-type="h5" preload="none" data-src="${finalUrl}"></video>
+            <button type="button" class="tt-unmute-btn" style="display:none;">🔇 点击开声音</button>
             
             <div class="tiktok-overlay" style="bottom: 100px;"> <!-- 文案稍微抬高 -->
                 <p class="tt-desc">${videoData.desc}</p>
@@ -2009,6 +2166,32 @@ document.addEventListener('DOMContentLoaded', () => {
         observer.observe(el);
     }
 
+    let xitokUserUnmuted = false; // 玩家手动点过“开声音”后，后续划到的视频自动尝试有声播
+
+    function playXitokVideo(item, video) {
+        const unmuteBtn = item.querySelector('.tt-unmute-btn');
+        if (unmuteBtn && !unmuteBtn.dataset.bound) {
+            unmuteBtn.dataset.bound = '1';
+            unmuteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                xitokUserUnmuted = true;
+                video.muted = false;
+                video.play().catch(() => {});
+                document.querySelectorAll('.tt-unmute-btn').forEach(b => b.style.display = 'none');
+            });
+        }
+        // 先尝试有声播放；若手机浏览器拦截自动有声播放，则自动静音开播并显示“点此开声音”
+        video.muted = false;
+        const p = video.play();
+        if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+                video.muted = true;
+                video.play().catch(() => {});
+                if (unmuteBtn) unmuteBtn.style.display = 'inline-flex';
+            });
+        }
+    }
+
     let observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             const item = entry.target;
@@ -2018,7 +2201,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     video.src = video.dataset.src;
                     video.load();
                 }
-                video.play().catch(e => {});
+                playXitokVideo(item, video);
                 preloadNextVideo(item);
                 if (item.nextElementSibling === null) {
                     appendNextBatch();
@@ -2028,7 +2211,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 video.pause();
             }
         });
-    }, { threshold: 0.6 });
+    }, { threshold: 0.55 });
 
     // 初始化
     appendNextBatch();
@@ -2063,6 +2246,7 @@ window.handleGameClose = handleGameClose;
 window.handleDisagreeClick = handleDisagreeClick;
 window.toggleBacklog = toggleBacklog;
 window.replayBacklogVoice = replayBacklogVoice;
+window.toggleMobileViewMode = toggleMobileViewMode;
 renderAchievements();
 
 // 如果你的 Xi-Tok 里也有 onclick 调用，也要加：

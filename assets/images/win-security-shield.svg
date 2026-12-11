@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="shieldTopL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38b6ff"/>
+      <stop offset="100%" stop-color="#0078d4"/>
+    </linearGradient>
+    <linearGradient id="shieldBotR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0078d4"/>
+      <stop offset="100%" stop-color="#004e8c"/>
+    </linearGradient>
+  </defs>
+  <!-- 盾牌外框底色 -->
+  <path d="M32 4 L56 12 V31 C56 46 45 55.5 32 60 C19 55.5 8 46 8 31 V12 Z" fill="#0063b1"/>
+  <!-- Windows 安全中心标志性四象限分割 -->
+  <path d="M32 6.5 L10.5 13.7 V31 H32 Z" fill="url(#shieldTopL)"/>
+  <path d="M32 6.5 L53.5 13.7 V31 H32 Z" fill="#50c8ff"/>
+  <path d="M32 31 H10.5 C11 44.2 20.5 52.8 32 57.2 Z" fill="#005a9e"/>
+  <path d="M32 31 H53.5 C53 44.2 43.5 52.8 32 57.2 Z" fill="url(#shieldBotR)"/>
+  <!-- 内缘高光 -->
+  <path d="M32 6.5 L53.5 13.7 V31 C53.5 44.2 43.5 52.8 32 57.2 C20.5 52.8 10.5 44.2 10.5 31 V13.7 Z" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
+  <!-- 右下角红色警告圆徽 -->
+  <circle cx="48" cy="48" r="13" fill="#e81123" stroke="#1f1f1f" stroke-width="2.5"/>
+  <rect x="46.4" y="40.5" width="3.2" height="9.2" rx="1.4" fill="#ffffff"/>
+  <circle cx="48" cy="53.6" r="1.9" fill="#ffffff"/>
+</svg>
