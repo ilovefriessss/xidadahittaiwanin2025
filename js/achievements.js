@@ -57,11 +57,24 @@ function saveTrueWays(set) {
 let unlocked = load();
 let unlockedTrueWays = loadTrueWays();
 
+function getEndingMood(kind) {
+    if (kind === '好结局') return 'good';
+    if (kind === '支线') return 'side';
+    return 'bad';
+}
+
 function showToast(ending) {
     const toast = document.getElementById('ach-toast');
     if (!toast) return;
-    toast.innerHTML = `<span class="ach-toast-icon">🏆</span><div><div class="ach-toast-head">结局已解锁</div><div class="ach-toast-name">${ending.hidden ? '隐藏结局' : ending.title}</div></div>`;
+    const mood = getEndingMood(ending.kind);
+    toast.classList.remove('mood-good', 'mood-side', 'mood-bad');
+    toast.classList.add(`mood-${mood}`);
+    const toastIcon = mood === 'bad' ? '💀' : (mood === 'side' ? '⚡' : '🏆');
+    toast.innerHTML = `<span class="ach-toast-icon">${toastIcon}</span><div><div class="ach-toast-head">${ending.kind}已解锁</div><div class="ach-toast-name">${ending.hidden ? '隐藏结局' : ending.title}</div></div>`;
     toast.classList.add('show');
+    if (typeof window.__playEndingToastSound === 'function') {
+        window.__playEndingToastSound(mood);
+    }
     clearTimeout(showToast._t);
     showToast._t = setTimeout(() => toast.classList.remove('show'), 3500);
 }
@@ -120,7 +133,8 @@ export function renderAchievements() {
         const waysHtml = (e.id === 'end_true' && on)
             ? `<div class="ach-ways">${TRUE_END_WAYS.map((w, idx) => `<span class="ach-way-tag ${unlockedTrueWays.has(w) ? 'got' : 'pending'}">[${idx + 1}]</span>`).join('')}</div>`
             : '';
-        return `<div class="ach-item ${on ? 'on' : 'off'} ${e.hidden ? 'secret' : ''}">
+        const moodClass = on ? `mood-${getEndingMood(e.kind)}` : '';
+        return `<div class="ach-item ${on ? 'on' : 'off'} ${moodClass} ${e.hidden ? 'secret' : ''}">
             <div class="ach-icon">${icon}</div>
             <div class="ach-info">
                 <div class="ach-name">${name}</div>

@@ -122,8 +122,45 @@ renderAchievements();
                     nGain.connect(ctx.destination);
                     src.start(now + offset);
                 });
+            },
+            // 成就解锁提示音效（按好结局/支线/坏结局区分音色）
+            playEndingUnlockSound: function(mood) {
+                this.init();
+                if (!this.ctx) return;
+                const ctx = this.ctx;
+                const now = ctx.currentTime;
+                const notes = mood === 'good'
+                    ? [
+                        { freq: 523.25, t: 0, dur: 0.16, type: 'triangle', vol: 0.12 },
+                        { freq: 659.25, t: 0.11, dur: 0.18, type: 'triangle', vol: 0.13 },
+                        { freq: 783.99, t: 0.22, dur: 0.2, type: 'triangle', vol: 0.14 },
+                        { freq: 1046.5, t: 0.34, dur: 0.45, type: 'sine', vol: 0.16 }
+                    ]
+                    : mood === 'side'
+                    ? [
+                        { freq: 587.33, t: 0, dur: 0.16, type: 'triangle', vol: 0.11 },
+                        { freq: 880.0, t: 0.13, dur: 0.32, type: 'sine', vol: 0.13 }
+                    ]
+                    : [
+                        { freq: 220.0, t: 0, dur: 0.24, type: 'sawtooth', vol: 0.09 },
+                        { freq: 155.56, t: 0.2, dur: 0.45, type: 'triangle', vol: 0.11 }
+                    ];
+                notes.forEach(n => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = n.type;
+                    osc.frequency.setValueAtTime(n.freq, now + n.t);
+                    gain.gain.setValueAtTime(0.001, now + n.t);
+                    gain.gain.linearRampToValueAtTime(n.vol, now + n.t + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.dur);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + n.t);
+                    osc.stop(now + n.t + n.dur + 0.02);
+                });
             }
         };
+        window.__playEndingToastSound = (mood) => AudioEngine.playEndingUnlockSound(mood);
 
         /* --- 1. 音乐播放器 PRO --- */
         const musicPlaylist = [
@@ -1218,6 +1255,7 @@ function enterSite() {
                 speaker: "",
                 text: "那尊巨型光影终于把视线压了下来。",
                 bg: "assets/images/45454.png",
+                bgEffect: "lean-zoom",
                 char: "",
                 next: "sscene_ailunxigeer_array_32"
             },
@@ -1641,6 +1679,7 @@ function loadScene(id) {
             }
 
             if (data.bg) els.bg.src = data.bg;
+            els.bg.classList.toggle('bg-lean-zoom', data.bgEffect === 'lean-zoom');
             els.bg.style.display = 'block';
             els.box.style.display = 'block';
 
@@ -1969,12 +2008,16 @@ function checkCensorship() {
                 hitForbiddenWordsSet.add(matchedWord);
                 const count = hitForbiddenWordsSet.size;
 
-                if (count <= 2) {
-                    // 第 1～2 个不同违禁词：表面伪装为普通口令错误，后台悄悄记账
+                if (count === 1) {
+                    // 第 1 个不同违禁词：按原警告文案提示
                     AudioEngine.playClickSound();
-                    errorMsg.innerText = "❌ 错误：口令不正确！";
+                    errorMsg.innerText = "⚠️ 报错：检测到违规敏感词！请规范发言，系统已记录本次异常。";
+                } else if (count === 2) {
+                    // 第 2 个不同违禁词：仅触发乱码警告
+                    AudioEngine.playClickSound();
+                    errorMsg.innerText = "❌ [ERR_0x4E2F] 审查异常！！违█禁█信█号已标▓记░ 请立▒即停█止... 0xFF9A";
                 } else if (count === 3) {
-                    // 第 3 个不同违禁词：抖动乱码 + 恐怖错误音效 + 进入后台警戒延迟收网
+                    // 第 3 个不同违禁词：乱码警告 + 评论区抖动 + 恐怖错误音效 + 后台警戒延迟收网
                     AudioEngine.playForbiddenHorrorSound();
                     errorMsg.innerText = "❌ [ERR_0x4E2F] 审查异常！！违█禁█信█号已标▓记░ 请立▒即停█止... 0xFF9A";
                     const wrapper = document.querySelector('.comment-section-wrapper');
