@@ -1799,12 +1799,15 @@ function triggerEnding(type) {
                 }
             }, 1000);
 
-            // 7秒倒计时跳转
-            let count = 7;
+            // 跳转总时长 5 秒，界面从 4 开始倒数（4 -> 3 -> 2 -> 1 -> 0 -> 跳转）
+            let count = 4;
+            const countdownEl = document.getElementById('countdown');
+            if (countdownEl) countdownEl.innerText = count;
             const timer = setInterval(() => {
                 count--;
-                document.getElementById('countdown').innerText = count;
-                if (count <= 0) {
+                if (count >= 0) {
+                    if (countdownEl) countdownEl.innerText = count;
+                } else {
                     clearInterval(timer);
                     window.location.href = "https://www.12339.gov.cn/message/message";
                 }
@@ -1854,7 +1857,7 @@ function checkCensorship() {
 
                 if (forbiddenStrikeCount === 1) {
                     // 第 1 次：伪装成普通的口令错误
-                    errorMsg.innerText = "❌ 错误：口令不正确！全过程民主通过了吗？";
+                    errorMsg.innerText = "❌ 错误：口令不正确！";
                 } else if (forbiddenStrikeCount === 2) {
                     // 第 2 次：正式报错警告
                     errorMsg.innerText = "⚠️ 报错：检测到违规敏感词！请规范发言，系统已记录本次异常。";
@@ -1878,7 +1881,7 @@ function checkCensorship() {
 
             // 普通输错：不计入违禁词次数
             AudioEngine.playClickSound();
-            errorMsg.innerText = "❌ 错误：口令不正确！全过程民主通过了吗？";
+            errorMsg.innerText = "❌ 错误：口令不正确！";
             errorMsg.style.display = "block";
         }
 
