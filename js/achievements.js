@@ -15,8 +15,8 @@ function normalizeTrueWay(way) {
 // 想改名字、描述、图标，直接改这里即可。
 export const ENDINGS = [
     { id: 'end_good',            icon: '❤',  title: 'HAPPY ENDING',       kind: '好结局', desc: '加入「人类命运共同体」的伟大计划，过上了幸福生活！' },
-    { id: 'end_good_pink',       icon: '🌸', title: 'TRUE LOVE ENDING',   kind: '好结局', desc: '文科生救国！中日亲善！' },
-    { id: 'side_win',            icon: '🗿', title: '支线结局：胜利',      kind: '支线',   desc: '阿晶支线的胜利结局。' },
+    { id: 'end_good_pink',       icon: '🌸', title: 'TRUE LOVE ENDING',   kind: '好结局', desc: '中日亲善！' },
+    { id: 'side_win',            icon: '🗿', title: '支线结局：胜利',      kind: '支线',   desc: '支线的胜利结局。' },
     { id: 'side_lose',           icon: '💥', title: '支线结局：败北',      kind: '支线',   desc: '支线任务失败的结局。' },
     { id: 'end_bad_xi',          icon: '🕯', title: '习近平同志今日逝世',  kind: '坏结局', desc: '享年75岁。' },
     { id: 'end_bad_exhaustion',  icon: '☠',  title: 'OBITUARY',           kind: '坏结局', desc: '你殉职了。鞠躬尽瘁，死而后已。' },

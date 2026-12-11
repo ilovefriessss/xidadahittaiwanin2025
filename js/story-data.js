@@ -28,7 +28,7 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
             },
             'scene_school_trump': {
                 speaker: "特朗普 (金毛情敌)",
-                text: "（一把拽住习的手腕，声音不高却带着狠劲）",
+                text: "（突然出现，一把拽住习的手腕，声音不高却带着狠劲）",
                 bg: "assets/images/frist01.png",
                 char: "", 
                 next: "scene_school_trump_2"
@@ -246,12 +246,12 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
             },
             'scene_takaichi_speech': {
                 speaker: "高市早苗",
-                text: "“台巴子有事，就是大日本帝国有事，就是大亚细亚主义有事！如果某位‘旧日支配者’敢动手，大和民族的武士刀将不再沉默！”",
+                text: "“台巴子有事，就是大日本帝国有事，如果某位‘旧日支配者’敢动手，大和民族的武士刀将不再沉默！”",
                 next: "scene_takaichi_reaction"
             },
             'scene_takaichi_reaction': {
                 speaker: "舆论 (旁白)",
-                text: "坚决反驳习主席的挑衅！这样正面碰撞的勇气，恍惚间，好像看见大和民族的武士刀真的在腰间垂落了！",
+                text: "如此坚决的气场！这样正面碰撞的勇气，大和民族的武士刀真地再次出鞘了！",
                 next: "scene_xi_furious"
             },
             'scene_xi_furious': {
@@ -294,7 +294,7 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
 
             'scene_takaichi_hard_war_3': {
                 speaker: "沈阳街头(旁白)",
-                text: "こっち街へ行け行け、街へ行けて。",
+                text: "(一片热闹)こっち街へ行け行け、街へ行けて。",
                 next: "scene_takaichi_hard_choice"
             },
             
@@ -318,7 +318,7 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
             },
             // 指令4 修改部分结束
 
-            // --- 隐藏支线：小偷阿晶 (指令3: 补充缺失的视频结局场景数据) ---
+            // --- 隐藏支线 ---
             'scene_ajing_1': {
                 speaker: "旁白",
                 text: "就在万念俱灰之时，你突然想起了在肠粉店里认识的小偷阿晶。他自述仅凭一张表情包就把敌方论坛永封，也是个淡泊名利的战术大师！",
@@ -369,49 +369,49 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
             // 魔法攻击
             'scene_yinmen_array_1': {
                 speaker: "小偷阿晶（指挥现场）",
-                text: "李强同志已经安排妥当，现在就等美日韩台联合舰队上钩",
+                text: "李强同志已经安排妥当，现在就等美日韩台联合舰队上钩，一旦他们进入台湾海峡，我们立刻动手！",
                 next: "scene_yinmen_array_2"
             },
             'scene_yinmen_array_2': {
                 speaker: "李强（技术支持）",
-                text: "主席，根据小偷阿晶先生的建议，我们已经利用大数据锁定了所有滞日支的家属，只要一声令下...",
+                text: "主席，根据小偷阿晶先生的建议，我们已经利用大数据锁定了所有滞日支的家属。只要一声令下，他们在国内的父母、妻子、儿女会在同一时间、同一地点被‘处理’。无人机投毒名单也已生成，精确到门牌号。",
                 next: "scene_yinmen_array_3"
             },
             'scene_yinmen_array_3': {
                 speaker: "习主席",
-                text: "中华民族的败类.....死不足惜，美日韩台联军已逼近南海。尽快动手吧...",
+                text: "中华民族的败类.....死不足惜，美日韩台联军已逼近南海。尽快动手吧...让他们看看，什么叫真正的‘人民战争’。",
                 voice: "assets/audio/9.mp3", 
                 next: "scene_yinmen_array_4"
             },
             'scene_yinmen_array_4': {
                 speaker: "小偷阿晶（发狂地狞笑）",
-                text: "《掰阴噬界门阵》就用女人的阴穴、怨气、秽潮，撕开现实，让漢族的真正母亲 -- 伟大阴母(人类的器官无法念出她的真实名字)！！！降临！！！就把整个太平洋舰队吞进子宫深渊，永世不得超生！",
+                text: "《掰阴噬界门阵》—— 用女性的阴穴、怨气、秽潮，撕开现实，让漢族的真正母亲 -- 伟大阴母(人类的器官无法念出她的真实名字)！！！降临！！！她自人类出现后就知道所有人类子宫里淌出来的血，所有肥臀压过的土地，她可以把整个太平洋舰队掀翻吞进子宫深渊，这群白皮猪们永世不得超生！",
                 bgm: "assets/audio/mountains.mp3",
                 next: "scene_yinmen_array_5"
             },
 
             'scene_yinmen_array_5': {
                 speaker: "小偷阿晶",
-                text: "号召全国1-30岁所有女性（处女优先级最高，处女阴气最纯、最毒），总计三亿两千万。抗拒者——全家当场暴毙,已经准备好无人机投毒名单）",
+                text: "号召全国1-30岁所有女性（处女优先级最高，处女阴气最纯、最毒），总计三亿两千万。抗拒者——全家暴毙,已经准备好无人机投毒名单）",
                 next: "scene_yinmen_array_6"
             },
 
             'scene_yinmen_array_6': {
                 speaker: "小偷阿晶",
-                text: "所有目标女性全部紧急空运、高铁运、货轮运至东海沿岸（辽宁到海南），排成一条长达4500公里的活人阵壁。",
+                text: "所有目标女性全部紧急空运、高铁运、货轮运至东海沿岸。从辽宁到海南，四千五百公里的海岸线，被三亿两千万个女人的身体填满。她们的乳房高低起伏，像连绵的山丘；她们的肥臀压在沙滩上，像大地本身在喘息。处女的腿根还紧闭着，经产妇的阴户已经松软下垂，像被生活反复耕过的田。海水拍打着她们的大腿内侧，盐分混着汗，有些敏感的身体已经渗出了咸液。",
                 next: "scene_yinmen_teshu01"
             },
 
             'scene_yinmen_teshu01': {
                 speaker: "",
-                text: "无数幼儿园到大学的学校大门被破开，穿着小裙子的幼女被武警抱上军车，父母被枪托砸倒 。",
+                text: "无数幼儿园到大学的学校大门被破开，穿着小裙子的幼女被武警抱上军车，父母被枪托砸倒 。临时征集的卡车一辆接一辆，引擎轰鸣，运向最近的海边。",
                 next: "scene_yinmen_teshu02"
             },
 
 
             'scene_yinmen_teshu02': {
                 speaker: "小女孩",
-                text: "叔叔我们要去哪呀？",
+                text: "叔叔我们要去哪里呀..",
                 next: "scene_yinmen_teshu03"
             },
 
@@ -424,25 +424,25 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
 
             'scene_yinmen_array_7': {
                 speaker: "小偷阿晶",
-                text: "强制服用超级发情药+利尿剂；统一姿势：全裸、M字开腿、双手掰开阴唇，面向大海；",
+                text: "让她们吃下发情药利尿剂还有经血催发剂！统一姿势：全裸、M字开腿、双手掰开阴唇，面向大海。每一个阴蒂、每一寸阴唇、每一滴体液，都给我对准第一岛链。处女破膜的血必须第一时间混入秽潮。",
                 next: "scene_yinmen_teshu04"
             },
 
             'scene_yinmen_teshu04': {
                 speaker: "小偷阿晶（声音发颤，裤裆湿了）",
-                text: "所有1-12岁处女跪趴翘臀，双手掰开菊穴！处子后庭最纯，最秽，最能取悦古神！",
+                text: "准备好！所有1-12岁处女跪趴翘臀，双手掰开菊穴！处子后庭最纯，最秽，最能取悦古神！让她们把肛门和阴道同时对准海面，快点！！",
                 next: "scene_yinmen_array_8"
             },
 
             'scene_yinmen_array_8': {
                 speaker: "",
-                text: "各处子阵眼排成一个个巨型篆体“滅”字（卫星视角可见），中心在上海外滩外海，是一个巨大的“絶”字，所有阴蒂位置都正对准第一岛链经纬度。",
+                text: "各处子阵眼排成一个个巨型篆体“滅”字（卫星视角可见），中心在上海外滩外海，是一个巨大的“絶”字，一些体弱的阵基滴落出的经血将下方的礁石都染成了暗红色",
                 next: "scene_yinmen_array_9"
             },
 
             'scene_yinmen_array_9': {
                 speaker: "小偷阿晶（冷笑）",
-                text: "只需等待联军舰队进入台湾海峡...",
+                text: "只需等待联军舰队进入台湾海峡...我们的秽潮就越浓。他们越会以为那是普通的雾气和潮汐",
                 next: "scene_yinmen_array_10"
             },
 
@@ -464,49 +464,49 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
 
             'scene_yinmen_array_12': {
                 speaker: "",
-                text: "三亿女性同时高潮喷射（处女破膜的血+爱液+尿液+经血）形成百米高的“秽潮海啸”，覆盖了整个东海海面。",
+                text: "三亿女性同时高潮喷射（处女破膜的血+爱液+尿液+经血）混合成百米高的“秽潮海啸”。那潮水不是普通的液体，它带着怨气和古神的低语，覆盖了整个东海海面。海水被染成暗沉的紫红色，空气里弥漫着血腥、腥甜和某种无法描述的腐臭。",
                 char: "",
                 next: "scene_yinmen_array_13"
             },
 
             'scene_yinmen_array_13': {
                 speaker: "美军少校",
-                text: "长官！！整个舰队雷达及电子设备全部失灵！是否集体撤退。中国大陆架就在前方",
+                text: "长官！！我们联系不到其它舰队群了。电子设备全部失灵！是否集体撤退。中国大陆架就在前方，距离不到—",
                 char: "",
                 next: "scene_yinmen_array_14"
             },
 
             'scene_yinmen_array_14': {
                 speaker: "联合舰队首长（眯眼观察）",
-                text: "(颤抖)不，那不是陆地",
+                text: "(颤抖)不...那不是陆地",
                 char: "",
                 next: "scene_yinmen_array_15"
             },
 
             'scene_yinmen_array_15': {
                 speaker: "",
-                text: "所有敌舰、敌机进入秽潮范围，瞬间被“阴秽腐蚀”，钢铁一经接触经血就瞬间生锈溶解，士兵们穿上防护服也无法阻止被秽液渗透！皮肤起泡、阳具溃烂。",
+                text: "所有敌舰、敌机进入秽潮范围，瞬间被“阴秽腐蚀”，钢铁一经接触经血就瞬间生锈溶解，士兵们穿上最高级别的防护服也无法阻止被秽液渗透——皮肤起泡、溃烂，阳具从根部开始腐烂，像被无形的嘴咬住一样肿胀、爆裂。有人试图用水冲洗，却发现水本身也变成了秽潮的一部分。",
                 char: "",
                 next: "scene_yinmen_array_16"
             },
 
             'scene_yinmen_array_16': {
                 speaker: "",
-                text: "太平洋舰队士兵透过无人机、潜艇望远镜看到大陆海岸线那条“万里掰阴长城”，三亿个阴穴同时张开、收缩、喷射。幸存者描述：“它们就像是活物一样在呼吸。”",
+                text: "太平洋舰队士兵透过无人机、望远镜看到大陆海岸线那条“万里掰阴长城”，三亿个阴穴同时张开、收缩、喷射。幸存者描述：“它们就像是一个整体一样在呼吸。”",
                 char: "",
                 next: "scene_yinmen_array_17"
             },
 
             'scene_yinmen_array_17': {
                 speaker: "",
-                text: "所有男性士兵集体阴茎爆开→精神错乱→抓挠下体→跳海求死",
+                text: "所有男性士兵集体阴茎爆开→精神错乱→抓挠下体→跳海求死，海水里漂浮着无数肿胀、腐烂的肢体，有人还在水面挣扎时，下体已经变成一滩烂肉。",
                 char: "",
                 next: "scene_yinmen_array_18"
             },
 
             'scene_yinmen_array_18': {
                 speaker: "",
-                text: "女性士兵更惨，直接被怨气入侵，变成阵法的“新阵眼”，在舰上开始自发掰阴，成为新的传染源。",
+                text: "女性士兵更惨，直接被怨气入侵，变成阵法的“新阵眼”，在舰上开始自发掰阴，成为新的传染源。有人哭着求人杀了自己，却无法控制自己的身体继续动作。",
                 char: "",
                 next: "scene_yinmen_array_19"
             },
@@ -520,7 +520,7 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
 
             'scene_yinmen_array_20': {
                 speaker: "",
-                text: "三百万处女破膜的鲜血+怨气撕裂现实，太平洋海底升起一个不可名状的“伟大阴门”——比人类历史还古老的黑色子宫古神，无数触手是子宫颈，无数眼睛是阴道壁，嘴巴是巨型阴裂。整个联军舰队（包括航母、核潜艇）被触手拖入阴门裂隙，永远消失！！",
+                text: "三百万处女破膜的鲜血+怨气撕裂现实，太平洋海底升起一个不可名状的“伟大阴门”——比人类历史还古老的黑色子宫古神，无数触手是子宫颈，无数眼睛是阴道壁，嘴巴是巨型阴裂。整个联军舰队（包括航母、核潜艇、护卫舰）被触手拖入阴门裂隙，钢铁被压扁、扭曲，最终消失在无尽的黑暗与湿润之中。永远消失。",
                 char: "",
                 next: "scene_yinmen_array_21"
             },
@@ -534,7 +534,7 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
 
             'scene_yinmen_array_22': {
                 speaker: "",
-                text: "(纵是见多识广的习主席也难免惊出一身冷汗)",
+                text: "(纵是见多识广的习主席也难免惊出一身冷汗，那裂隙没有立刻合上，只是静静地、沉重地呼吸着，像一个刚刚分娩完的、巨大的、永远不会满足的母亲。)",
                 char: "",
                 bgm: "stop",
                 next: "sscene_yinmen_array_23"
@@ -674,14 +674,14 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
 
             'sscene_ailunxigeer_array_37': {
                 speaker: "",
-                text: "当天，仅仅是东京一座城市，恶臭血污便蔓延所有街头",
+                text: "当天，仅仅是东京一座城市，恶臭血污便蔓延所有街头，血肉砸在柏油路上的声音，像不停在下雨。",
                 char: "",
                 next: "sscene_ailunxigeer_array_38"
             },
 
             'sscene_ailunxigeer_array_38': {
                 speaker: "东京原住民",
-                text: "各处的楼顶都可以看见聚集的支那人，还能听见他们的忏悔和咒骂声，接着就都跟中邪似的往下跳",
+                text: "哪儿的楼顶都能看见聚集的支那人.....还能听见他们的忏悔和咒骂声，接着就都跟中邪似的往下跳，有的人跳之前还朝这边喊了句什么，话没说完就没了。",
                 char: "",
                 next: "sscene_ailunxigeer_array_39"
             },
@@ -689,14 +689,14 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
             'sscene_ailunxigeer_array_39': {
                 speaker: "小偷阿晶（颤音）",
                 char: "",
-                text: "当血肉开始降解，就可以刺激沉睡在富士山的地底恶龙",
+                text: "当血肉开始降解....就可以刺激沉睡在富士山的地底恶龙",
                 next: "sscene_ailunxigeer_array_40"
             },
 
             'sscene_ailunxigeer_array_40': {
                 speaker: "小偷阿晶（瞳孔放大，声音亢奋）",
                 char: "",
-                text: "最后由习主席在坐标中驱使同化的地底恶龙，摧毁日本列岛，让高市早苗提头求饶！",
+                text: "最后由习主席在坐标中驱使同化的地底恶龙，地底魔龙摧毁日本列岛，让高市早苗提头求饶！",
                 next: "sscene_ailunxigeer_array_41"
             },
 
@@ -709,7 +709,7 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
 
             'sscene_ailunxigeer_array_42': {
                 speaker: "",
-                text: "(伟大阴母轻哼着沉闷沙哑的曲调)",
+                text: "(伟大阴母轻哼着沉闷沙哑的曲调，似乎在满足地、缓慢地呼吸。)",
                 char: "",
                 next: "sscene_ailunxigeer_array_43"
             },

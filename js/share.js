@@ -1,5 +1,4 @@
-// 手风琴多平台分享模块（纯 SVG 图标，无 Emoji）
-// 支持：Telegram、Twitter (X)、微信、Threads、Reddit
+// 手风琴多平台分享模块
 import { AudioEngine } from './audio-engine.js';
 
 const SHARE_PLATFORMS = [
