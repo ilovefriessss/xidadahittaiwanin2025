@@ -301,10 +301,32 @@
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.25s ease, transform 0.25s ease;
-            white-space: nowrap;
+            white-space: pre-line;
+            text-align: center;
+            line-height: 1.5;
             max-width: 90vw;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            word-break: break-all;
+        }
+
+        /* 甲方爸爸「转转」广播广告流光霓虹特效 */
+        .sponsor-zhuanzhuan {
+            display: inline-block;
+            font-weight: bold;
+            background: linear-gradient(90deg, #ffd700, #ff4d4f, #ff007c, #00f3ff, #ffd700);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: zhuanzhuanShine 2.4s linear infinite, zhuanzhuanPulse 1.4s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.55));
+        }
+        @keyframes zhuanzhuanShine {
+            0% { background-position: 0% center; }
+            100% { background-position: 220% center; }
+        }
+        @keyframes zhuanzhuanPulse {
+            from { transform: scale(1); filter: drop-shadow(0 0 4px rgba(255, 215, 0, 0.45)); }
+            to { transform: scale(1.03); filter: drop-shadow(0 0 12px rgba(255, 0, 124, 0.85)); }
         }
         #orientation-toast.show,
         #share-toast.show {

@@ -96,7 +96,7 @@ const videoSourceList = [
     { src: 'assets/videos/catbox_2dfaoa.mp4', desc: '抬手不是抱歉，是五指拳心剑！' },
     // === 新增短视频（原名去后缀） ===
     { src: 'assets/videos/xi_34.mp4', desc: ' ' },
-    { src: 'assets/videos/xi_35.mp4', desc: 'Among us' },
+    { src: 'assets/videos/xi_35.mp4', desc: 'Among XI' },
     { src: 'assets/videos/xi_36.mp4', desc: '习近平的爸爸叫什么😁' },
     { src: 'assets/videos/xi_37.mp4', desc: '宁静，平和，令人向往？你明明来过这里，为什么你记忆里却没有？这个世界，不是真实的！！' },
     { src: 'assets/videos/xi_38.mp4', desc: '小偷阿晶' },
@@ -254,16 +254,33 @@ export async function handleReaction(triggerEl, docId, reactionKey) {
         firestoreDelta[reactionKey] = increment(1);
     }
 
+    // 先在重绘 DOM 前记录被点击表情元素的屏幕坐标（防止 DOM 重建后 rect 归零）
+    let burstX = null;
+    let burstY = null;
+    if (triggerEl && typeof triggerEl.querySelector === 'function') {
+        const iconEl = triggerEl.querySelector('.tg-emoji') || triggerEl;
+        const rect = iconEl.getBoundingClientRect();
+        if (rect.width > 0 || rect.height > 0) {
+            burstX = rect.left + rect.width / 2;
+            burstY = rect.top + rect.height / 2;
+        }
+    } else if (triggerEl && typeof triggerEl.getBoundingClientRect === 'function') {
+        const rect = triggerEl.getBoundingClientRect();
+        if (rect.width > 0 || rect.height > 0) {
+            burstX = rect.left + rect.width / 2;
+            burstY = rect.top + rect.height / 2;
+        }
+    }
+
     // 1. 先乐观更新本地状态与 UI（彻底消灭蓝底/取消不同步 bug）
     setUserVote(docId, nextVote);
     docDataCache.set(docId, nextData);
     renderAllRowsForDoc(docId, isSelect ? reactionKey : null);
 
-    // 2. 播放音效与 Telegram 粒子爆发特效
+    // 2. 播放音效与 Telegram 粒子爆发特效（定位到刚点击的表情附近）
     AudioEngine.playReactionPopSound(isSelect);
-    if (isSelect && triggerEl && typeof triggerEl.getBoundingClientRect === 'function') {
-        const rect = triggerEl.getBoundingClientRect();
-        triggerReactionBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, item);
+    if (isSelect && burstX !== null && burstY !== null) {
+        triggerReactionBurst(burstX, burstY, item);
     }
 
     // 3. 同步写入 Firestore；失败时回滚本地乐观状态
