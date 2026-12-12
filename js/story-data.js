@@ -363,6 +363,7 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
             'scene_yinmen_array': {
                 speaker: "旁白",
                 text: "一段时间后",
+                bg: "assets/images/black.png",
                 next: "scene_yinmen_array_1"
             },
             // 魔法攻击
