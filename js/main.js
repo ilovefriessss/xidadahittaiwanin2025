@@ -12,7 +12,8 @@ import {
     replayBacklogVoice,
     handleWatermarkClick,
     checkIdSkipOnEnter,
-    initDevtoolsTrap
+    initDevtoolsTrap,
+    initGameKeyboard
 } from './game-engine.js';
 import { checkCensorship, goToComments } from './censorship.js';
 import { renderAchievements, toggleAchievements } from './achievements.js';
@@ -97,6 +98,7 @@ renderAchievements();
 initWatermark();
 initOrientationListeners();
 initShareAccordion();
+initGameKeyboard();
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {

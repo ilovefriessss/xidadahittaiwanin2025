@@ -139,7 +139,73 @@
             display: none; grid-template-columns: 280px 1fr; gap: 20px;
             position: relative;
         }
-        /* --- 手机端适配增强（避免窄屏挤占与播放器遮挡游戏画面） --- */
+        /* Galgame 顶部 HUD 按钮组（自动播放 + 回看）与分支快捷键徽章 */
+        .vn-hud-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 45;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+        .win95-hud-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: rgba(16, 4, 28, 0.88);
+            color: var(--cyan);
+            border: 1px solid rgba(0, 243, 255, 0.65);
+            box-shadow: 2px 2px 0 rgba(255, 0, 124, 0.55);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+        }
+        .win95-hud-btn:hover {
+            background: rgba(255, 0, 124, 0.25);
+            color: #fff;
+        }
+        .win95-hud-btn:active { transform: translate(1px, 1px); }
+        .win95-hud-btn.active {
+            background: var(--neon-pink);
+            color: #fff;
+            border-color: #fff;
+            box-shadow: 0 0 10px rgba(255, 0, 124, 0.75);
+        }
+        .choice-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .choice-hotkey {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            font-size: 11px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            background: rgba(0, 243, 255, 0.16);
+            border: 1px solid rgba(0, 243, 255, 0.55);
+            color: var(--cyan);
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+        .player-btn:focus-visible,
+        .choice-btn:focus-visible,
+        .win95-hud-btn:focus-visible,
+        .share-accordion-trigger:focus-visible,
+        .share-item-btn:focus-visible {
+            outline: 2px solid var(--cyan);
+            outline-offset: 2px;
+        }
+
+        /* 手机端适配增强 */
         @media (max-width: 850px) {
             body {
                 padding-top: 86px; /* 给顶部固定音乐盒留出空间，不遮挡游戏内容 */
@@ -199,6 +265,11 @@
                 width: 72px;
                 height: 72px;
             }
+        }
+
+        /* 电脑端自动隐藏手机横屏按钮（配合 JS 双重保障） */
+        @media (hover: hover) and (pointer: fine) {
+            #btn-landscape { display: none !important; }
         }
 
         /* 手机端自动横屏切换模式（📱 按钮） */

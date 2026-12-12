@@ -1,5 +1,5 @@
 // Galgame 核心剧情引擎、对话回看、结局系统与隐藏真结局触发器
-import { AudioEngine } from './audio-engine.js';
+import { AudioEngine, fadeAudio } from './audio-engine.js';
 import { audioBGM, getIsMusicPlaying } from './player.js';
 import { gameData } from './story-data.js';
 import { startGuide, stopGuide } from './guide.js';
@@ -31,6 +31,7 @@ let ajingClicks = 0;
 let canTriggerAjingRoute = false;
 let dialogueHistory = [];
 let isEndingReached = false;
+let keyboardBound = false;
 
 let onClearCensorshipAmbush = () => {};
 
@@ -104,9 +105,64 @@ function pushBacklog(speaker, htmlText, voice) {
 }
 
 function setBacklogVisible(show) {
+    const hud = document.getElementById('vn-hud-actions');
     const btn = document.getElementById('backlog-btn');
-    if (btn) btn.style.display = (show && !isEndingReached) ? 'inline-flex' : 'none';
-    if (!show || isEndingReached) toggleBacklog(false);
+    const visible = show && !isEndingReached;
+    if (hud) hud.style.display = visible ? 'flex' : 'none';
+    if (btn) btn.style.display = visible ? 'inline-flex' : 'none';
+    if (!visible) {
+        toggleBacklog(false);
+    }
+}
+
+/* --- Galgame 键盘快捷键支持（Space/Enter 推进、1-5 选分支、L 回看、Esc 关弹窗） --- */
+export function initGameKeyboard() {
+    if (keyboardBound) return;
+    keyboardBound = true;
+    window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+
+        const main = document.getElementById('main-container');
+        if (!main || main.style.display === 'none') return;
+
+        const backlogModal = document.getElementById('backlog-modal');
+        const achOverlay = document.getElementById('ach-overlay');
+        const backlogOpen = backlogModal && backlogModal.style.display === 'flex';
+        const achOpen = achOverlay && achOverlay.style.display === 'flex';
+
+        if (e.key === 'Escape') {
+            if (backlogOpen) { toggleBacklog(false); e.preventDefault(); }
+            else if (achOpen) { if (typeof window.toggleAchievements === 'function') window.toggleAchievements(false); e.preventDefault(); }
+            return;
+        }
+        if (backlogOpen || achOpen || isEndingReached) return;
+
+        const els = getEls();
+        const choicesVisible = els.choices && els.choices.style.display === 'flex';
+        const boxVisible = els.box && els.box.style.display === 'block';
+
+        if (choicesVisible && /^[1-5]$/.test(e.key)) {
+            const idx = Number(e.key) - 1;
+            const btns = els.choices.querySelectorAll('.choice-btn');
+            if (btns[idx]) {
+                e.preventDefault();
+                btns[idx].click();
+            }
+            return;
+        }
+
+        if (boxVisible && (e.key === ' ' || e.key === 'Enter')) {
+            e.preventDefault();
+            nextStep();
+            return;
+        }
+
+        if ((boxVisible || choicesVisible) && (e.key === 'l' || e.key === 'L')) {
+            e.preventDefault();
+            toggleBacklog();
+        }
+    });
 }
 
 export function replayBacklogVoice(src) {
@@ -128,6 +184,7 @@ export function toggleBacklog(force) {
         return;
     }
     const open = typeof force === 'boolean' ? force : modal.style.display !== 'flex';
+    AudioEngine.emit('ui:toggle', open);
     if (!open) {
         modal.style.display = 'none';
         if (replayVoiceAudio) { replayVoiceAudio.pause(); replayVoiceAudio = null; }
@@ -292,17 +349,35 @@ export function loadScene(id) {
     if (data.bgm) {
         if (data.bgm === 'stop') {
             if (currentSceneBGM) {
-                currentSceneBGM.pause();
+                const stopping = currentSceneBGM;
                 currentSceneBGM = null;
+                fadeAudio(stopping, 0, 750, () => {
+                    stopping.pause();
+                    stopping.currentTime = 0;
+                });
             }
-            if (getIsMusicPlaying()) audioBGM.play();
+            if (getIsMusicPlaying()) {
+                audioBGM.play().catch(() => {});
+                fadeAudio(audioBGM, 0.5, 800);
+            }
         } else {
-            audioBGM.pause();
+            if (!audioBGM.paused) {
+                fadeAudio(audioBGM, 0, 550, () => {
+                    audioBGM.pause();
+                    audioBGM.volume = 0.5;
+                });
+            }
             if (!(currentSceneBGM && currentSceneBGM.src.includes(data.bgm))) {
-                if (currentSceneBGM) currentSceneBGM.pause();
+                if (currentSceneBGM) {
+                    const prevBgm = currentSceneBGM;
+                    fadeAudio(prevBgm, 0, 450, () => prevBgm.pause());
+                }
                 currentSceneBGM = new Audio(data.bgm);
                 currentSceneBGM.loop = true;
-                currentSceneBGM.play().catch(e => console.log('Scene BGM error:', e));
+                currentSceneBGM.volume = 0;
+                currentSceneBGM.play()
+                    .then(() => fadeAudio(currentSceneBGM, 0.72, 900))
+                    .catch(e => console.log('Scene BGM error:', e));
             }
         }
     }
@@ -310,15 +385,17 @@ export function loadScene(id) {
     // 界面渲染
     setBacklogVisible(true);
     if (data.type === 'choice') {
+        AudioEngine.emit('vn:choice');
         els.choices.innerHTML = '';
         els.choices.style.display = 'flex';
         els.box.style.display = 'none';
-        data.options.forEach(opt => {
+        data.options.forEach((opt, idx) => {
             const btn = document.createElement('button');
             btn.className = 'choice-btn';
-            btn.innerText = opt.label;
+            btn.dataset.hotkey = String(idx + 1);
+            btn.innerHTML = `<span class="choice-hotkey">${idx + 1}</span><span>${opt.label}</span>`;
             btn.onclick = () => {
-                AudioEngine.playClickSound();
+                AudioEngine.emit('vn:select');
                 els.choices.style.display = 'none';
                 loadScene(opt.target);
             };
@@ -353,7 +430,10 @@ export function loadScene(id) {
     let i = 0;
 
     function type() {
-        if (!isTyping) { els.text.innerHTML = content; return; }
+        if (!isTyping) {
+            els.text.innerHTML = content;
+            return;
+        }
         if (i < content.length) {
             const ch = content.charAt(i);
             if (ch === '<') {
@@ -363,7 +443,7 @@ export function loadScene(id) {
                     i = tagEnd + 1;
                 } else { els.text.innerHTML += ch; i++; }
             } else { els.text.innerHTML += ch; i++; }
-            if (i % 3 === 0) AudioEngine.playTypeSound();
+            if (i % 3 === 0) AudioEngine.emit('vn:type');
             setTimeout(type, 30);
         } else {
             isTyping = false;

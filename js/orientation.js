@@ -96,7 +96,19 @@ export async function toggleLandscapeMode() {
     updateButtonState();
 }
 
+export function isMobileDevice() {
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const uaMobile = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS|MicroMessenger/i.test(navigator.userAgent || '');
+    return coarse || uaMobile;
+}
+
 export function initOrientationListeners() {
+    // 电脑端隐藏/移除手机横屏按钮
+    const btn = document.getElementById('btn-landscape');
+    if (btn && !isMobileDevice()) {
+        btn.remove();
+    }
+
     // 若用户通过系统手势退出全屏，同步还原按钮与样式状态
     const onFsChange = () => {
         if (!document.fullscreenElement && !document.webkitFullscreenElement && isLandscapeActive && !usedCssFallback) {

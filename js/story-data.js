@@ -22,7 +22,7 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
             'scene_school_bullies': {
                 speaker: "普京 (班霸)",
                 text: "哟，这不是平子吗？今天的保护费准备好了吗？我的小弟金正恩说他饿了，想吃蛋炒饭。",
-                bg: "https://placehold.co/800x450/500/000?text=Putin+&+Kim",
+                bg: "assets/images/school.jpg",
                 voice: "assets/audio/putin.mp3", 
                 next: "scene_school_trump"
             },
@@ -44,7 +44,6 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
             'scene_school_trump_3': {
                 speaker: "习主席",
                 text: "（皱眉抽手，没抽开，声音很轻）：你放手...",
-                bg: "https://placehold.co/800x450/gold/000?text=Trump+Tower",
                 voice: "assets/audio/2.mp3", 
                 bg: "assets/images/frist01.png",
                 char: "", 
@@ -240,7 +239,7 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
             'scene_takaichi_intro': {
                 speaker: "旁白",
                 text: "正在你沉浸在治国理政的快感中时，电视机里突然插播了一条紧急新闻。",
-                bg: "https://placehold.co/800x450/000/fff?text=TV+News:+Breaking",
+                bg: "assets/images/bg_tv_breaking.jpg",
                 char: "", 
                 next: "scene_takaichi_speech"
             },
@@ -259,7 +258,7 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
                 text: "气死我了！一个个都针对我！那个女人... 竟敢说我是旧日支配者？！{name}，你说我该怎么办？",
                 char: "assets/images/photo.png",
                 voice: "assets/audio/7.mp3", 
-                bg: "https://placehold.co/800x450/1a0b14/222?text=Zhongnanhai+Bedroom",
+                bg: "assets/images/bg_zhongnanhai_night.jpg",
                 shake: true,
                 next: "scene_takaichi_choice_main"
             },
@@ -322,7 +321,7 @@ export const URL_AUDIO_CHINA_DEFEAT = 'assets/audio/xi lose.mp3';
             'scene_ajing_1': {
                 speaker: "旁白",
                 text: "就在万念俱灰之时，你突然想起了在肠粉店里认识的小偷阿晶。他自述仅凭一张表情包就把敌方论坛永封，也是个淡泊名利的战术大师！",
-                bg: "https://placehold.co/800x450/000/333?text=Guangdong+Village",
+                bg: "assets/images/bg_guangdong_village.jpg",
                 char: "",
                 next: "scene_ajing_2"
             },
